@@ -22,12 +22,16 @@
         <button @click="scaleCalculator">Calculate</button>   
     </div>
 
+
     <div v-if="scalingAnswer != null">
         <p>Make {{ scalingAnswer.batches }} batches</p>
+        <ul>
+            <li v-for=" row in scalingAnswer.ingredients" :key="row.ingredientId">
+                {{ ingredientName(row.ingredientId) }}: {{ row.quantity }} {{ row.unit }}
+            </li>
+        </ul>
     </div>
     
-    <div>{{ scalingAnswer }}</div>
-
 </template>
 
 <script setup lang="ts">
