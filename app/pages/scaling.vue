@@ -22,6 +22,11 @@
         <button @click="scaleCalculator">Calculate</button>   
     </div>
 
+    <p v-if="warningMessage != null"> {{ warningMessage }} </p> 
+
+
+
+
 
     <div v-if="scalingAnswer != null">
         <p>Make {{ scalingAnswer.batches }} batches</p>
@@ -31,6 +36,7 @@
             </li>
         </ul>
     </div>
+
     
 </template>
 
@@ -45,6 +51,7 @@ const selectedRecipeId = ref<number | null>(null)
 const numberOfCustomers = ref<number | null>(null)
 const scalingAnswer = ref<{ batches: number, ingredients: RecipeIngredient[] } | null>(null)
 const pantryStore = usePantryStore()
+const warningMessage = ref<string | null>(null)
 
 function ingredientName(id: number) {
     return pantryStore.ingredients.find(i => i.id === id)?.name
@@ -54,8 +61,13 @@ function scaleCalculator () {
 
         const recipe = recipeStore.recipes.find(r => r.id === selectedRecipeId.value)
         if(recipe != null){
+            warningMessage.value = null
             scalingAnswer.value = scaleRecipe(numberOfCustomers.value, recipe)
         }
+    }
+    else {
+        scalingAnswer.value = null
+        warningMessage.value = "Make sure customers and recipes are not empty"
     }
 }
 
