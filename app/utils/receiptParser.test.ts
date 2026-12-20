@@ -16,5 +16,11 @@ describe('parseReceipt', () => {
     const lines = ['WFM BRWN GRD A EGGS 18CT', '$8.49 FT', 'Subtotal:', '$51.44', 'Net Sales:', '$50.25']
     expect(parseReceipt(lines)).toEqual([{ name: 'WFM BRWN GRD A EGGS 18CT' , price: 8.49}])
   })
+
+  it('uses the regular price when an item is on sale', () => {
+    const lines = ['CUCAN GRLC MARINARA SAUCE', '$7.30 FT', 'Reg $8.49', 'Savings', '($1.19)']
+    expect(parseReceipt(lines)).toEqual([{ name: 'CUCAN GRLC MARINARA SAUCE', price: 8.49 }])
+  })
+  
 })
 
