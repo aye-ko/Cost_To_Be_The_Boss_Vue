@@ -3,7 +3,8 @@ export interface ReceiptItem {
     price: number
 }
 
-const pricePattern = /\d+\.\d{2}/
+const pricePattern = /^\$(\d+\.\d{2})/
+
 
 export function parseReceipt(lines: string[]): ReceiptItem[] {
     const items: ReceiptItem[] = []
@@ -14,7 +15,7 @@ export function parseReceipt(lines: string[]): ReceiptItem[] {
         if (line === undefined || prev === undefined) continue
         const match = line.match(pricePattern)
         if (match) {
-            items.push({ name: prev, price: Number(match[0]) })
+            items.push({ name: prev, price: Number(match[1]) })
         }
     }
     return items
