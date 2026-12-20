@@ -11,5 +11,10 @@ describe('parseReceipt', () => {
     const lines = ['OG GARLIC', '$3.70 FT', 'Qty 0.53 1b @ $6.99/1b', 'Tare Weight 0.01 1b']
     expect(parseReceipt(lines)).toEqual([{ name: 'OG GARLIC', price: 3.70}])
   })
+
+  it('stops at the subtotal', () => {
+    const lines = ['WFM BRWN GRD A EGGS 18CT', '$8.49 FT', 'Subtotal:', '$51.44', 'Net Sales:', '$50.25']
+    expect(parseReceipt(lines)).toEqual([{ name: 'WFM BRWN GRD A EGGS 18CT' , price: 8.49}])
+  })
 })
 
