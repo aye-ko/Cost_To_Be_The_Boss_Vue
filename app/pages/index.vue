@@ -1,7 +1,8 @@
+<script setup lang="ts">
+// TEMPORARY: until the My recipes slice is built, home goes straight to Add a recipe.
+definePageMeta({ redirect: '/add-recipe' })
+</script>
+
 <template>
-    <div>
-        <h2>Welcome</h2>
-        <p>Welcome to Cost To Be The Boss</p>
-        <p>An app geared to help you price your menu items.</p>
-    </div>
+  <div />
 </template>
