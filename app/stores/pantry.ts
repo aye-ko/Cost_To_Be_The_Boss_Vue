@@ -1,11 +1,13 @@
 import { defineStore } from 'pinia'
 import { ref, onMounted } from 'vue'
+
 export interface Ingredient {
     id: number,
     name: string,
     quantity: number,
     unit: string,
-    cost: number
+    cost: number,
+    densityName: string | null
 }
 
 export const usePantryStore = defineStore('pantry', () => {
@@ -21,8 +23,12 @@ export const usePantryStore = defineStore('pantry', () => {
         if (storedIngredients === null) {
             return null
 
-        } else{
-            return JSON.parse(storedIngredients)
+        } else {
+            const items = JSON.parse(storedIngredients)
+            return items.map((item: Ingredient) => ({
+                ...item,
+                densityName: item.densityName ?? null
+            }))
         }
     }
 
@@ -43,33 +49,33 @@ export const usePantryStore = defineStore('pantry', () => {
     })
 
 
-    function addIngredient(name: string, quantity: number, unit: string, cost: number): number {
-    const id = Date.now() + Math.random()
-    ingredients.value.push({ id, name: name.trim(), quantity, unit, cost })
-    saveToLocalStorage()
-    return id
-}
-    function removeIngredient(id:number) {
-        // Remove from the array
-    ingredients.value = ingredients.value.filter(ingredient => ingredient.id !== id)
-    saveToLocalStorage()
-}
-    function updateIngredient(id:number, name:string, quantity:number, unit:string, cost:number) {
-        // Update the ingredient in the array
-    const index = ingredients.value.findIndex(ingredient => ingredient.id === id)
-    if (index !== -1) {
-        ingredients.value[index] = {
-        id,
-        name: name.trim(),
-        quantity,
-        unit,
-        cost
-        }
+    function addIngredient(name: string, quantity: number, unit: string, cost: number, densityName: string | null = null): number {
+        const id = Date.now() + Math.random()
+        ingredients.value.push({ id, name: name.trim(), quantity, unit, cost, densityName })        
         saveToLocalStorage()
+        return id
+    }
+    function removeIngredient(id: number) {
+        // Remove from the array
+        ingredients.value = ingredients.value.filter(ingredient => ingredient.id !== id)
+        saveToLocalStorage()
+    }
+    function updateIngredient(id: number, name: string, quantity: number, unit: string, cost: number, densityName: string | null = null) {        
+        const index = ingredients.value.findIndex(ingredient => ingredient.id === id)
+        if (index !== -1) {
+            ingredients.value[index] = {
+                id,
+                name: name.trim(),
+                quantity,
+                unit,
+                cost,
+                densityName
+            }
+            saveToLocalStorage()
         }
     }
 
-    return { 
+    return {
 
         ingredients: ingredients,
         addIngredient,
