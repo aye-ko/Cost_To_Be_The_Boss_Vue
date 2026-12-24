@@ -54,7 +54,7 @@ function priceIngredient(recipeIngredient: RecipeIngredient, pantry: Ingredient[
         return {ok: false, error: `An ingredient in this recipe is missing from the pantry, please add it to pantry or remove it from the recipe` }
     }
 
-    const conversionResult = convert(pantryIngredient.name, 
+    const conversionResult = convert(pantryIngredient.densityName, 
         recipeIngredient.quantity, 
         recipeIngredient.unit,
         pantryIngredient.quantity, 
