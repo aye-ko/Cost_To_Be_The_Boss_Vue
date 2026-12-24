@@ -178,7 +178,7 @@ function finish(lines: string[]) {
   recipeStore.parsedResults = lines.map(line => parseIngredientLine(line))
   clearPhoto()
   // TEMPORARY: the old recipes page shows the scanned list until the Review screen is built.
-  navigateTo('/recipes')
+  navigateTo('/review')
 }
 
 function startWaiting() {
