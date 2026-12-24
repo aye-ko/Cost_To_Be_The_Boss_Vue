@@ -8,7 +8,7 @@ describe ('scaleRecipe', () => {
         name: 'Sugar Cookie',
         servingsPerBatch: 12,
         ingredients: [
-            { ingredientId: 7, quantity: 2, unit:'tablespoon' }
+            { ingredientId: 7, quantity: 2, unit:'tablespoon', estimate: null }
         ],
         hoursPerBatch: 2,
         profitMargin:0.3,
@@ -17,7 +17,7 @@ describe ('scaleRecipe', () => {
     it('scales a recipe up to whole batches', () =>{
         const result = scaleRecipe(150, fakeRecipe)
         expect(result.batches).toBe(13)
-        expect(result.ingredients[0].quantity).toBe(26)
+        expect(result.ingredients[0]?.quantity).toBe(26)
     })
 
 })

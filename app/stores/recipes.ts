@@ -1,10 +1,12 @@
 import { defineStore } from 'pinia'
 import { ref, onMounted, watch } from 'vue'
 import { type ParseResult } from '~/utils/parser'
+
 export interface RecipeIngredient {
     ingredientId: number,
     quantity: number,
-    unit: string
+    unit: string,
+    estimate: number | null
 }
 
 
@@ -38,7 +40,7 @@ export const useRecipesStore = defineStore('recipes', () => {
             return null
         } else {
             return JSON.parse(storedRecipes)
-        }   
+        }
     }
 
     function loadScanFromLocalStorage() {
@@ -46,7 +48,7 @@ export const useRecipesStore = defineStore('recipes', () => {
             return null
         }
         const scan = localStorage.getItem('scannedResults')
-        if (scan === null) { 
+        if (scan === null) {
             return null
         } else {
             return JSON.parse(scan)
@@ -70,14 +72,20 @@ export const useRecipesStore = defineStore('recipes', () => {
             return
         }
         localStorage.setItem('recipes', JSON.stringify(recipes.value))
-    }   
+    }
 
     onMounted(() => {
-        const loaded = loadFromLocalStorage()   
+        const loaded = loadFromLocalStorage()
         if (loaded) {
-            recipes.value = loaded
-        }                     
-        
+            recipes.value = loaded.map((recipe: Recipe) => ({
+                ...recipe,
+                ingredients: recipe.ingredients.map((line: RecipeIngredient) => ({
+                    ...line,
+                    estimate: line.estimate ?? null
+                }))
+            }))
+        }
+
         const draftLoaded = loadDraftFromLocalStorage()
         if (draftLoaded) {
             draftRecipeName.value = draftLoaded.name ?? ''
@@ -85,7 +93,10 @@ export const useRecipesStore = defineStore('recipes', () => {
             draftRecipeHoursPerBatch.value = draftLoaded.hoursPerBatch ?? 1
             draftRecipeProfitMargin.value = draftLoaded.profitMargin ?? 0.30
             draftRecipeBatchesPerMonth.value = draftLoaded.batchesPerMonth ?? 1
-            draftRecipeIngredients.value = draftLoaded.ingredients ?? []
+            draftRecipeIngredients.value = (draftLoaded.ingredients ?? []).map((line: RecipeIngredient) => ({
+                ...line,
+                estimate: line.estimate ?? null
+            }))
         }
         const scanLoaded = loadScanFromLocalStorage()
         if (scanLoaded) {
@@ -100,12 +111,12 @@ export const useRecipesStore = defineStore('recipes', () => {
         draftRecipeProfitMargin,
         draftRecipeBatchesPerMonth,
         draftRecipeIngredients
-    ],() => {
+    ], () => {
         if (typeof window === 'undefined') {
             return
         }
-        
-        
+
+
         localStorage.setItem('recipeDraft', JSON.stringify({
             name: draftRecipeName.value,
             servingsPerBatch: draftRecipeServingsPerBatch.value,
@@ -113,18 +124,18 @@ export const useRecipesStore = defineStore('recipes', () => {
             profitMargin: draftRecipeProfitMargin.value,
             batchesPerMonth: draftRecipeBatchesPerMonth.value,
             ingredients: draftRecipeIngredients.value
-            }))
-        }
+        }))
+    }
 
         , { deep: true }
     )
-    
-    watch(parsedResults, () =>{
+
+    watch(parsedResults, () => {
         if (typeof window === 'undefined') {
             return
         }
         localStorage.setItem('scannedResults', JSON.stringify(parsedResults.value))
-    }, {deep: true}
+    }, { deep: true }
     )
 
     function addRecipe(name: string, ingredients: RecipeIngredient[], servingsPerBatch: number, hoursPerBatch: number, profitMargin: number, batchesPerMonth: number) {
@@ -135,8 +146,8 @@ export const useRecipesStore = defineStore('recipes', () => {
             ingredients: ingredients,
             profitMargin: profitMargin,
             hoursPerBatch: hoursPerBatch,
-            batchesPerMonth: batchesPerMonth         
-            })
+            batchesPerMonth: batchesPerMonth
+        })
         saveToLocalStorage()
     }
 
@@ -158,7 +169,7 @@ export const useRecipesStore = defineStore('recipes', () => {
                 batchesPerMonth
             }
             saveToLocalStorage()
-        }       
+        }
     }
 
     return {

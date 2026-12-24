@@ -10,11 +10,11 @@ describe('priceRecipe', () => {
             servingsPerBatch: 10,
             profitMargin: 0.10,
             batchesPerMonth: 100,
-            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup' }]
+            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup', estimate: null  }]
             };
 
             const pantry = [
-    { id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1 }
+    { id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1, densityName: null }
 ];
 
 
@@ -41,11 +41,11 @@ if (result.ok) {
             servingsPerBatch: 10,
             profitMargin: 0.10,
             batchesPerMonth: 100,
-            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup' }]
+            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup', estimate: null  }]
             };
 
         const pantry = [
-    { id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1 }
+    { id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1, densityName: null }
 ];
 
         const result = priceRecipe(recipe, pantry, null, 100, 100);
@@ -64,10 +64,10 @@ if (result.ok) {
             servingsPerBatch: 10,
             batchesPerMonth: 100,
             profitMargin: 0.10,
-            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup' }]
+            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup', estimate: null  }]
             }; 
         const pantry = [
-    { id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1 }
+    { id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1, densityName: null }
 ];
         const result = priceRecipe(recipe, pantry, 10, null, 100);
         expect(result.ok).toBe(false);
@@ -85,11 +85,11 @@ if (result.ok) {
             servingsPerBatch: 10,   
             profitMargin: 0.10,
             batchesPerMonth: 100,
-            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup' }]
+            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup', estimate: null  }]
             };  
 
         const pantry = [
-    { id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1 }
+    { id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1, densityName: null }
 ];
         const result = priceRecipe(recipe, pantry, 10, 100, null);
         expect(result.ok).toBe(false);  
@@ -107,10 +107,10 @@ if (result.ok) {
             servingsPerBatch: 10,   
             profitMargin: 0.10,
             batchesPerMonth: 100,
-            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup' }]
+            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup', estimate: null  }]
             };  
         const pantry = [
-    { id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1 }
+    { id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1, densityName: null }
 ];  
         const result = priceRecipe(recipe, pantry, 10, 100, 0);
         expect(result.ok).toBe(false);  
@@ -127,7 +127,7 @@ if (result.ok) {
             servingsPerBatch: 10,   
             batchesPerMonth: 100,
             profitMargin: 0.10,
-            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup' }]
+            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup', estimate: null  }]
             };  
         const pantry : Ingredient[] = []; // empty pantry  
         const result = priceRecipe(recipe, pantry, 10, 100, 100);
@@ -147,10 +147,10 @@ if (result.ok) {
             servingsPerBatch: 10,
             batchesPerMonth: 100,
             profitMargin: 0.10,
-            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'each' }]
+            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'each', estimate:null }]
             };
         const pantry = [
-    { id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1 }
+    { id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1, densityName: null }
 ];  
         const result = priceRecipe(recipe, pantry, 10, 100, 100);
         expect(result.ok).toBe(false);  

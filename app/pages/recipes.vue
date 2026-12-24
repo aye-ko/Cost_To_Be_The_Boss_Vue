@@ -302,7 +302,8 @@ function saveIngredientEdit() {
     recipeStore.draftRecipeIngredients[editingIngredientIndex.value] = { 
         ingredientId: draft.ingredientId, 
         quantity: draft.quantity, 
-        unit: draft.unit 
+        unit: draft.unit,
+        estimate: null
     }
 
     cancelIngredientEdit()
@@ -362,7 +363,8 @@ function addIngredientToRecipe(){
 
     recipeStore.draftRecipeIngredients.push({ ingredientId: newIngredientId.value, 
         quantity: newCookingQuantity.value, 
-        unit: newCookingUnit.value 
+        unit: newCookingUnit.value,
+        estimate: null
     })
 
     // Reset only the three ingredient sub-form fields
@@ -430,7 +432,8 @@ function addIngredientToEditDraft(){
     editDraft.value.ingredients.push({ 
         ingredientId: editSubFormIngredientId.value, 
         quantity: editSubFormCookingQuantity.value, 
-        unit: editSubFormCookingUnit.value
+        unit: editSubFormCookingUnit.value,
+        estimate: null
     })
     
     resetEditSubForm()
@@ -510,7 +513,8 @@ function acceptLine(result: ParseResult, index:number) {
     recipeStore.draftRecipeIngredients.push({
         ingredientId: matchedId,
         quantity:result.quantity ?? 1,
-        unit: result.unit ?? 'each'
+        unit: result.unit ?? 'each',
+        estimate: null
     })
 
 }
@@ -530,7 +534,8 @@ function saveNoMatch(result: ParseResult, index: number) {
     recipeStore.draftRecipeIngredients.push({
         ingredientId: newId,
         quantity: result.quantity ?? 1,
-        unit: result.unit ?? 'each'
+        unit: result.unit ?? 'each',
+        estimate: null
     })
     noMatchFormIndex.value = null
 }
