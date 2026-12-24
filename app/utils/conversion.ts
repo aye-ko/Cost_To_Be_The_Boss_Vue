@@ -16,7 +16,7 @@ const volumeTable: Record<string, number> = {
     gallon: 3785.41
 }
 
-function toGrams(qty: number, unit: string, ingredientName: string): number | null {
+function toGrams(qty: number, unit: string, ingredientName: string | null): number | null {
     if (unit in weightTable) {
         const factor = weightTable[unit]
         if (factor === undefined) return null
@@ -36,7 +36,7 @@ function toGrams(qty: number, unit: string, ingredientName: string): number | nu
     return null
 }
 
-export function convert(ingredientName: string, recipeQty: number, recipeUnit:string, pantryQty:number, pantryUnit:string): { recipe_g: number, pantry_g: number } | null {
+export function convert(ingredientName: string | null, recipeQty: number, recipeUnit:string, pantryQty:number, pantryUnit:string): { recipe_g: number, pantry_g: number } | null {
 
     if (recipeUnit === pantryUnit) {
         return {recipe_g : recipeQty, pantry_g: pantryQty}
