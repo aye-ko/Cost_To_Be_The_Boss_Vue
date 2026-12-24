@@ -3,7 +3,7 @@ import type { Ingredient } from '~/stores/pantry'
 import { convert } from '~/utils/conversion'
 
 
-export type PricingResult = 
+export type PricingResult =
     | { ok: true, batchPrice: number, servingPrice: number }
     | { ok: false, error: string }
 
@@ -15,7 +15,7 @@ export function priceRecipe(
     monthlyHoursWorked: number | null
 
 ): PricingResult {
-    
+
     if (hourlyWage === null) {
         return { ok: false, error: 'Hourly wage is required for pricing' }
     }
@@ -27,8 +27,8 @@ export function priceRecipe(
     }
     if (monthlyHoursWorked === 0) {
         return { ok: false, error: 'Monthly hours worked cannot be zero' }
-    
-    }    
+
+    }
     let totalIngredientCost = 0
 
     for (const recipeIngredient of recipe.ingredients) {
@@ -51,23 +51,27 @@ export function priceRecipe(
 function priceIngredient(recipeIngredient: RecipeIngredient, pantry: Ingredient[]): { ok: true, cost: number } | { ok: false, error: string } {
     const pantryIngredient = pantry.find(i => i.id === recipeIngredient.ingredientId)
     if (!pantryIngredient) {
-        return {ok: false, error: `An ingredient in this recipe is missing from the pantry, please add it to pantry or remove it from the recipe` }
+        return { ok: false, error: `An ingredient in this recipe is missing from the pantry, please add it to pantry or remove it from the recipe` }
     }
 
-    const conversionResult = convert(pantryIngredient.densityName, 
-        recipeIngredient.quantity, 
+    const conversionResult = convert(pantryIngredient.densityName,
+        recipeIngredient.quantity,
         recipeIngredient.unit,
-        pantryIngredient.quantity, 
+        pantryIngredient.quantity,
         pantryIngredient.unit)
 
     if (conversionResult === null) {
-        return {ok: false, 
+        if (typeof recipeIngredient.estimate === 'number') {
+            return { ok: true, cost: recipeIngredient.estimate }
+        }
+        return {
+            ok: false,
             error: `${pantryIngredient.name} is in your pantry as ${pantryIngredient.unit}, but recipe calls for  ${recipeIngredient.unit}.  These can't be converted automatically - please use matching units on both sides.`
         }
     }
 
     const cost = (conversionResult.recipe_g / conversionResult.pantry_g) * pantryIngredient.cost
-        return { ok: true, cost }
+    return { ok: true, cost }
 
 }
 

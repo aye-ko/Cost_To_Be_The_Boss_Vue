@@ -184,4 +184,36 @@ describe('priceRecipe', () => {
         const result = priceRecipe(recipe, pantry, 10, 100, 100)
         expect(result.ok).toBe(false)
     });
+
+    it('uses her estimate when the units cannot convert', () => {
+        const recipe = {
+            id: 1, name: 'test recipe', hoursPerBatch: 1, servingsPerBatch: 10,
+            profitMargin: 0.10, batchesPerMonth: 100,
+            ingredients: [{ ingredientId: 1, quantity: 2, unit: 'tablespoon', estimate: 0.50 }]
+        }
+        const pantry = [
+            { id: 1, name: 'cumin', quantity: 4, unit: 'ounce', cost: 5, densityName: null }
+        ]
+        const result = priceRecipe(recipe, pantry, 10, 100, 100)
+        expect(result.ok).toBe(true)
+        if (result.ok) {
+            expect(result.batchPrice).toBeCloseTo(12.78, 2)
+        }
+    });
+
+    it('uses the real conversion even when an old estimate exists', () => {
+        const recipe = {
+            id: 1, name: 'test recipe', hoursPerBatch: 1, servingsPerBatch: 10,
+            profitMargin: 0.10, batchesPerMonth: 100,
+            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup', estimate: 5 }]
+        }
+        const pantry = [
+            { id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1, densityName: 'Wheat, flour, white' }
+        ]
+        const result = priceRecipe(recipe, pantry, 10, 100, 100)
+        expect(result.ok).toBe(true)
+        if (result.ok) {
+            expect(result.batchPrice).toBeCloseTo(13.33, 2)
+        }
+    });
 })
