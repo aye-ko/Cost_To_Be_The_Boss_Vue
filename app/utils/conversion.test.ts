@@ -24,5 +24,10 @@ describe('convert', () => {
         const result = convert('Sugar', 2, 'ounce', 100, 'kilogram')
         expect(result).toEqual({ recipe_g: 56.699, pantry_g: 100000 })
     })
+
+    it('converts volume to volume without a density', () => {
+    const result = convert(null, 1, 'teaspoon', 1, 'cup')
+    expect(result).toEqual({ recipe_g: 4.929, pantry_g: 236.588 })
+})
     
 })

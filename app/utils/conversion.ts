@@ -46,6 +46,13 @@ export function convert(ingredientName: string | null, recipeQty: number, recipe
         return null
     }
 
+    if (unitKind(recipeUnit) === 'volume' && unitKind(pantryUnit) === 'volume') {
+        const recipeFactor = volumeTable[recipeUnit]
+        const pantryFactor = volumeTable[pantryUnit]
+        if (recipeFactor === undefined || pantryFactor === undefined) return null
+        return { recipe_g: recipeQty * recipeFactor, pantry_g: pantryQty * pantryFactor }
+    }
+
     const recipe_g = toGrams(recipeQty, recipeUnit, ingredientName)
     const pantry_g = toGrams(pantryQty, pantryUnit, ingredientName)
 
