@@ -2,6 +2,8 @@
 import { ref, computed, watch } from 'vue'
 import { useRecipesStore } from '~/stores/recipes'
 import { units } from '~/utils/units'
+import { usePantryStore } from '~/stores/pantry'
+import { rankPantry } from '~/utils/rankPantry'
 
 const route = useRoute()
 const recipeStore = useRecipesStore()
@@ -18,6 +20,28 @@ const quantity = ref<number | null>(null)
 const unit = ref('')
 const hint = ref('')
 
+// NEW: her pantry, and which item she picked
+const pantryStore = usePantryStore()
+const pickedId = ref<number | null>(null)
+
+// NEW: the recipe line already linked to this scanned line (if any)
+const existingLine = computed(() =>
+  recipeStore.draftRecipeIngredients.find(r => r.lineIndex === index)
+)
+
+// NEW: her pantry, likely matches on top
+const rankedPantry = computed(() => rankPantry(name.value, pantryStore.ingredients))
+
+// NEW: if she picked something last time, show it as picked
+watch(existingLine, (r) => {
+  pickedId.value = r?.ingredientId ?? null
+}, { immediate: true })
+
+// NEW: tapping a pantry item picks it and autosaves
+function pick(id: number) {
+  pickedId.value = id
+  saveLine()
+}
 // When the scanned line is available, copy it onto the scratch paper
 watch(line, (l) => {
   if (!l) return
@@ -29,8 +53,9 @@ watch(line, (l) => {
 // Copy the scratch paper onto the final form, but only if it makes sense
 function saveLine() {
   const l = line.value
+  const qty = quantity.value
   if (!l) return
-  if (typeof quantity.value !== 'number' || quantity.value <= 0) {
+  if (typeof qty !== 'number' || qty <= 0) {
     hint.value = 'Enter an amount.'
     return
   }
@@ -39,14 +64,31 @@ function saveLine() {
     return
   }
   hint.value = ''
+
+  // Update the scanned line (what Review shows)
   recipeStore.parsedResults[index] = {
     ...l,
     nameGuess: name.value.trim(),
-    quantity: quantity.value,
+    quantity: qty,
     unit: unit.value,
     verdict: 'parsed',
     warnings: []
   }
+
+  // NEW: no pantry item picked yet → no recipe line to save
+  if (pickedId.value === null) return
+
+  // NEW: upsert the recipe line linked to this scanned line
+  const recipeLine = {
+    ingredientId: pickedId.value,
+    quantity: qty,
+    unit: unit.value,
+    estimate: existingLine.value?.estimate ?? null,
+    lineIndex: index
+  }
+  const pos = recipeStore.draftRecipeIngredients.findIndex(r => r.lineIndex === index)
+  if (pos === -1) recipeStore.draftRecipeIngredients.push(recipeLine)   // create
+  else recipeStore.draftRecipeIngredients[pos] = recipeLine             // update
 }
 </script>
 
@@ -80,6 +122,18 @@ function saveLine() {
       </div>
 
       <p v-if="hint" class="warning small">{{ hint }}</p>
+      <!-- NEW: pick one of her pantry items -->
+      <h2>Which one is it?</h2>
+      <p v-if="rankedPantry.length === 0" class="muted small">Your pantry is empty.</p>
+      <ul v-else class="list">
+        <li v-for="p in rankedPantry" :key="p.id">
+          <button class="pick" :class="{ picked: p.id === pickedId }" @click="pick(p.id)">
+            <span>{{ p.name }}</span>
+            <span class="muted small">{{ p.quantity }} {{ p.unit }} · ${{ p.cost }}</span>
+            <span v-if="p.id === pickedId" class="accent">✓</span>
+          </button>
+        </li>
+      </ul>
     </div>
 
     <div v-if="line" class="actions">
@@ -115,9 +169,52 @@ label {
   gap: 12px;
 }
 
-.actions { 
-  display: flex; 
-  justify-content: flex-end; 
-  margin-top: 24px; 
-  }
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+h2 {
+  font-size: 16px;
+  font-weight: 500;
+  margin: 24px 0 8px;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.pick {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  background: none;
+  border: none;
+  border-top: 1px solid var(--color-border);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+li:first-child .pick {
+  border-top: none;
+}
+
+.pick.picked {
+  background: #252a26;
+}
+
+.accent {
+  color: var(--color-accent);
+}
 </style>
