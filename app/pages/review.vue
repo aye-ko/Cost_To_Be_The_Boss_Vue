@@ -130,7 +130,7 @@ function openRow(index: number) {
 
 function goNext() {
   if (remaining.value > 0) showMissing.value = true
-  else navigateTo('/recipes') // TEMPORARY: until Recipe details is built
+  else navigateTo('/recipe-details') 
 }
 
 function continueAnyway() {
