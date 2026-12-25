@@ -6,7 +6,10 @@ export interface RecipeIngredient {
     ingredientId: number,
     quantity: number,
     unit: string,
-    estimate: number | null
+    estimate: number | null,
+    lineIndex: number | null
+
+    
 }
 
 
@@ -81,7 +84,9 @@ export const useRecipesStore = defineStore('recipes', () => {
                 ...recipe,
                 ingredients: recipe.ingredients.map((line: RecipeIngredient) => ({
                     ...line,
-                    estimate: line.estimate ?? null
+                    estimate: line.estimate ?? null,
+                    lineIndex: line.lineIndex ?? null
+
                 }))
             }))
         }
@@ -95,7 +100,9 @@ export const useRecipesStore = defineStore('recipes', () => {
             draftRecipeBatchesPerMonth.value = draftLoaded.batchesPerMonth ?? 1
             draftRecipeIngredients.value = (draftLoaded.ingredients ?? []).map((line: RecipeIngredient) => ({
                 ...line,
-                estimate: line.estimate ?? null
+                estimate: line.estimate ?? null,
+                lineIndex: line.lineIndex ?? null,
+
             }))
         }
         const scanLoaded = loadScanFromLocalStorage()

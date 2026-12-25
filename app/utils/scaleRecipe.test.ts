@@ -8,7 +8,7 @@ describe ('scaleRecipe', () => {
         name: 'Sugar Cookie',
         servingsPerBatch: 12,
         ingredients: [
-            { ingredientId: 7, quantity: 2, unit:'tablespoon', estimate: null }
+            { ingredientId: 7, quantity: 2, unit:'tablespoon', estimate: null, lineIndex: null }
         ],
         hoursPerBatch: 2,
         profitMargin:0.3,
