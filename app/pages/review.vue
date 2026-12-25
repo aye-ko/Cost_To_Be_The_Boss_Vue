@@ -79,7 +79,6 @@
 import { ref, computed } from 'vue'
 import { useRecipesStore } from '~/stores/recipes'
 import { usePantryStore } from '~/stores/pantry'
-import { matchPantry } from '~/utils/matchPantry'
 import type { ParseResult } from '~/utils/parser'
 
 const recipeStore = useRecipesStore()
@@ -94,23 +93,20 @@ const rows = computed(() =>
   recipeStore.parsedResults.map((result, index) => ({ result, index }))
 )
 
-// A line is "done" when it matches a pantry item that's already in this recipe's draft
-function pantryItemFor(result: ParseResult) {
-  const id = matchPantry(result.nameGuess ?? '', pantryStore.ingredients)
-  if (id === null) return undefined
-  const inDraft = recipeStore.draftRecipeIngredients.some(r => r.ingredientId === id)
-  if (!inDraft) return undefined
-  return pantryStore.ingredients.find(i => i.id === id)
+function pantryItemFor(index: number) {
+  const recipeLine = recipeStore.draftRecipeIngredients.find(r => r.lineIndex === index)
+  if (!recipeLine) return undefined
+  return pantryStore.ingredients.find(i => i.id === recipeLine.ingredientId)
 }
 
 const couldNotRead = computed(() => rows.value.filter(r => r.result.verdict === 'refused'))
 const readable = computed(() => rows.value.filter(r => r.result.verdict !== 'refused'))
 const done = computed(() =>
   readable.value
-    .map(r => ({ ...r, pantryName: pantryItemFor(r.result)?.name }))
+    .map(r => ({ ...r, pantryName: pantryItemFor(r.index)?.name }))
     .filter(r => r.pantryName)
 )
-const needsPrice = computed(() => readable.value.filter(r => !pantryItemFor(r.result)))
+const needsPrice = computed(() => readable.value.filter(r => !pantryItemFor(r.index)))
 
 const totalCount = computed(() => rows.value.length)
 const doneCount = computed(() => done.value.length)
