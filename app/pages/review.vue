@@ -127,9 +127,9 @@ function describe(result: ParseResult) {
   return [qty, result.unit, result.nameGuess].filter(v => v !== null && v !== undefined && v !== '').join(' ')
 }
 
-function openRow(_index: number) {
-  // TEMPORARY: the Ingredient page isn't built yet; the old page handles adding to pantry
-  navigateTo('/recipes')
+function openRow(index: number) {
+
+  navigateTo(`/ingredient/${index}`)
 }
 
 function goNext() {
