@@ -17,4 +17,9 @@ describe('searchDensities', () => {
         expect(names).toEqual([])
     })
 
+    it('suggests while she is still typing: buck → buckwheat', () => {
+        const names = searchDensities('buck').map(d => d.name)
+        expect(names).toContain('Buckwheat Flour')
+    })
+
 })

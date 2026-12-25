@@ -1,12 +1,17 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { useRecipesStore } from '~/stores/recipes'
-import { units } from '~/utils/units'
 import { usePantryStore } from '~/stores/pantry'
+import { units } from '~/utils/units'
 import { rankPantry } from '~/utils/rankPantry'
+import { canPrice } from '~/utils/canPrice'
+import { searchDensities } from '~/utils/searchDensities'
 
 const route = useRoute()
 const recipeStore = useRecipesStore()
+const pantryStore = usePantryStore()
+
+// ---------- WHICH LINE IS THIS? ----------
 
 // The number from the address: /ingredient/3 → 3
 const index = Number(route.params.line)
@@ -14,34 +19,19 @@ const index = Number(route.params.line)
 // The scanned line at that position (undefined if it doesn't exist)
 const line = computed(() => recipeStore.parsedResults[index])
 
+// The recipe line already linked to this scanned line (if she picked before)
+const existingLine = computed(() =>
+  recipeStore.draftRecipeIngredients.find(r => r.lineIndex === index)
+)
+
+// ---------- TOP: NAME, AMOUNT, UNIT ----------
+
 // Her scratch paper: the boxes edit these copies, not the store
 const name = ref('')
 const quantity = ref<number | null>(null)
 const unit = ref('')
 const hint = ref('')
 
-// NEW: her pantry, and which item she picked
-const pantryStore = usePantryStore()
-const pickedId = ref<number | null>(null)
-
-// NEW: the recipe line already linked to this scanned line (if any)
-const existingLine = computed(() =>
-  recipeStore.draftRecipeIngredients.find(r => r.lineIndex === index)
-)
-
-// NEW: her pantry, likely matches on top
-const rankedPantry = computed(() => rankPantry(name.value, pantryStore.ingredients))
-
-// NEW: if she picked something last time, show it as picked
-watch(existingLine, (r) => {
-  pickedId.value = r?.ingredientId ?? null
-}, { immediate: true })
-
-// NEW: tapping a pantry item picks it and autosaves
-function pick(id: number) {
-  pickedId.value = id
-  saveLine()
-}
 // When the scanned line is available, copy it onto the scratch paper
 watch(line, (l) => {
   if (!l) return
@@ -49,6 +39,53 @@ watch(line, (l) => {
   quantity.value = l.quantity
   unit.value = l.unit ?? ''
 }, { immediate: true })
+
+// ---------- MIDDLE: PICK A PANTRY ITEM ----------
+
+// Which pantry item she picked (its id), and the whole item
+const pickedId = ref<number | null>(null)
+const pickedItem = computed(() => pantryStore.ingredients.find(p => p.id === pickedId.value))
+
+// Her pantry, likely matches on top
+const rankedPantry = computed(() => rankPantry(name.value, pantryStore.ingredients))
+
+// If she picked something last time, show it as picked
+watch(existingLine, (r) => {
+  pickedId.value = r?.ingredientId ?? null
+}, { immediate: true })
+
+// Tapping a pantry item picks it and autosaves
+function pick(id: number) {
+  pickedId.value = id
+  saveLine()
+}
+
+// ---------- DENSITY: ONLY WHEN THE UNITS CAN'T CONVERT ----------
+
+// True when she picked an item but the app can't convert the units yet
+const needsDensity = computed(() => {
+  const p = pickedItem.value
+  if (!p || !unit.value) return false
+  return !canPrice(unit.value, p.unit, p.densityName, existingLine.value?.estimate)
+})
+
+// True while she's changing a density she already picked
+const changingDensity = ref(false)
+
+// The density search box starts with the ingredient's name
+const densityQuery = ref('')
+watch(name, (n) => { densityQuery.value = n }, { immediate: true })
+const densityResults = computed(() => searchDensities(densityQuery.value).slice(0, 8))
+
+// Picking a density saves it on the PANTRY item, so it works in every recipe
+function pickDensity(densityName: string) {
+  const p = pickedItem.value
+  if (!p) return
+  pantryStore.updateIngredient(p.id, p.name, p.quantity, p.unit, p.cost, densityName)
+  changingDensity.value = false
+}
+
+// ---------- AUTOSAVE ----------
 
 // Copy the scratch paper onto the final form, but only if it makes sense
 function saveLine() {
@@ -75,10 +112,10 @@ function saveLine() {
     warnings: []
   }
 
-  // NEW: no pantry item picked yet → no recipe line to save
+  // No pantry item picked yet → no recipe line to save
   if (pickedId.value === null) return
 
-  // NEW: upsert the recipe line linked to this scanned line
+  // Upsert the recipe line linked to this scanned line
   const recipeLine = {
     ingredientId: pickedId.value,
     quantity: qty,
@@ -100,6 +137,7 @@ function saveLine() {
     <p v-if="!line" class="muted">This ingredient isn't in your list anymore.</p>
 
     <div v-else class="card">
+      <!-- TOP: name, amount, unit -->
       <p class="muted small">From your recipe: {{ line.raw }}</p>
 
       <label>
@@ -122,7 +160,8 @@ function saveLine() {
       </div>
 
       <p v-if="hint" class="warning small">{{ hint }}</p>
-      <!-- NEW: pick one of her pantry items -->
+
+      <!-- MIDDLE: pick one of her pantry items -->
       <h2>Which one is it?</h2>
       <p v-if="rankedPantry.length === 0" class="muted small">Your pantry is empty.</p>
       <ul v-else class="list">
@@ -132,10 +171,32 @@ function saveLine() {
             <span class="muted small">{{ p.quantity }} {{ p.unit }} · ${{ p.cost }}</span>
             <span v-if="p.id === pickedId" class="accent">✓</span>
           </button>
+
+          <!-- DENSITY SEARCH: opens under the picked row when the units can't convert, or when she taps Change -->
+          <div v-if="p.id === pickedId && (needsDensity || changingDensity)" class="convert">
+            <p class="small">
+              Your recipe uses {{ unit }}, but {{ p.name }} is in {{ p.unit }}.
+              Which one is it closest to?
+            </p>
+            <input v-model="densityQuery" placeholder="Search, like: bread flour" />
+            <ul v-if="densityResults.length" class="list">
+              <li v-for="d in densityResults" :key="d.name">
+                <button class="pick" @click="pickDensity(d.name)">{{ d.name }}</button>
+              </li>
+            </ul>
+            <p v-else class="muted small">No matches.</p>
+          </div>
+
+          <!-- Once it can convert, say which density it uses, with a way to change it -->
+          <p v-if="p.id === pickedId && p.densityName && !changingDensity" class="convert muted small">
+            Converts using: {{ p.densityName }}
+            <button class="link" @click="changingDensity = true">Change</button>
+          </p>
         </li>
       </ul>
     </div>
 
+    <!-- BOTTOM: back to Review (everything is already saved) -->
     <div v-if="line" class="actions">
       <NuxtLink to="/review" class="btn btn-primary">Done</NuxtLink>
     </div>
@@ -154,8 +215,18 @@ h1 {
   margin: 8px 0 16px;
 }
 
+h2 {
+  font-size: 16px;
+  font-weight: 500;
+  margin: 24px 0 8px;
+}
+
 .small {
   font-size: 13px;
+}
+
+.accent {
+  color: var(--color-accent);
 }
 
 label {
@@ -167,18 +238,6 @@ label {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-}
-
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 24px;
-}
-
-h2 {
-  font-size: 16px;
-  font-weight: 500;
-  margin: 24px 0 8px;
 }
 
 .list {
@@ -212,9 +271,35 @@ li:first-child .pick {
 
 .pick.picked {
   background: #252a26;
+  box-shadow: inset 3px 0 0 var(--color-accent);
 }
 
-.accent {
+.convert {
+  padding: 12px 16px 16px;
+  background: #252a26;
+}
+
+.convert input {
+  margin: 8px 0;
+}
+
+.link {
+  background: none;
+  border: none;
   color: var(--color-accent);
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+  margin-left: 8px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+.actions .btn {
+  text-decoration: none;
 }
 </style>
