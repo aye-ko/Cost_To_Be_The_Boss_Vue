@@ -22,4 +22,10 @@ describe('searchDensities', () => {
         expect(names).toContain('Buckwheat Flour')
     })
 
+    it('ignores little words like "and": half and half → cream, not Rock and Rye', () => {
+        const names = searchDensities('half and half').map(d => d.name)
+        expect(names).toContain('Cream (heavy cream, light cream, or half & half)')
+        expect(names).not.toContain('Rock and Rye')
+    })
+
 })

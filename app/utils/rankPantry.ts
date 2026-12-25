@@ -1,14 +1,14 @@
 import type { Ingredient } from '~/stores/pantry'
 
-export function rankPantry(name: string, pantry: Ingredient[]): Ingredient[] {
-  // The words she's looking for, in lowercase: "Bread FLOUR" → ['bread', 'flour']
+// Does this pantry item share any whole word with the name? ("flour" ↔ "KA bread flour")
+export function sharesWord(name: string, item: Ingredient): boolean {
   const words = name.toLowerCase().split(' ')
+  return item.name.toLowerCase().split(' ').some(w => words.includes(w))
+}
 
-  // Does this pantry item share any word with the name?
-  const matches = (item: Ingredient) =>
-    item.name.toLowerCase().split(' ').some(w => words.includes(w))
-
-  const top = pantry.filter(item => matches(item))    // items that match
-  const rest = pantry.filter(item => !matches(item))   // items that don't
+// Her whole pantry, items that share a word with the name first
+export function rankPantry(name: string, pantry: Ingredient[]): Ingredient[] {
+  const top = pantry.filter(item => sharesWord(name, item))
+  const rest = pantry.filter(item => !sharesWord(name, item))
   return [...top, ...rest]
 }

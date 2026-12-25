@@ -1,5 +1,7 @@
 import densities from '~/data/densities.json'
 import overrides from '~/data/overrides.json'
+// Little words that appear in hundreds of names and would match almost everything
+const STOP_WORDS = ['and', 'or', 'of', 'the', 'with', 'a', 'in']
 
 type Density = { name: string, density: number }
 
@@ -9,7 +11,8 @@ function wordsOf(text: string): string[] {
 }
 
 export function searchDensities(query: string): Density[] {
-    const searchWords = wordsOf(query)
+    const searchWords = wordsOf(query).filter(w => !STOP_WORDS.includes(w))
+    
     if (searchWords.length === 0) return []
 
     // Entries that share at least one word with her search
