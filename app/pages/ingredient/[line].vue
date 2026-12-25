@@ -128,7 +128,45 @@ function pickDensity(densityName: string) {
   pantryStore.updateIngredient(p.id, p.name, p.quantity, p.unit, p.cost, densityName, p.label)  // pass label through so it isn't wiped
   changingDensity.value = false
 }
+// ---------- ESTIMATE: WHEN NOTHING IN THE DENSITY LIST FITS ----------
 
+// Is the estimate box open? And its scratch paper
+const showEstimate = ref(false)
+const estimateInput = ref<number | null>(null)
+const estimateHint = ref('')
+
+// True when this line is priced by her estimate (it can't convert without it)
+const usingEstimate = computed(() => {
+  const p = pickedItem.value
+  const est = existingLine.value?.estimate
+  if (!p || typeof est !== 'number') return false
+  return !canPrice(unit.value, p.unit, p.densityName, null)
+})
+
+function openEstimate() {
+  estimateInput.value = existingLine.value?.estimate ?? null
+  estimateHint.value = ''
+  showEstimate.value = true
+}
+
+// Save her estimate on THIS recipe line (it only patches this recipe)
+function saveEstimate() {
+  const value = estimateInput.value
+  if (typeof value !== 'number' || value <= 0) {
+    estimateHint.value = 'Enter a dollar amount, like 0.25.'
+    return
+  }
+  setEstimate(value)
+  showEstimate.value = false
+}
+
+// Put an estimate on the linked recipe line (or clear it with null)
+function setEstimate(value: number | null) {
+  const pos = recipeStore.draftRecipeIngredients.findIndex(r => r.lineIndex === index)
+  const r = recipeStore.draftRecipeIngredients[pos]
+  if (!r) return
+  recipeStore.draftRecipeIngredients[pos] = { ...r, estimate: value }
+}
 // ---------- AUTOSAVE ----------
 
 // Copy the scratch paper onto the final form, but only if it makes sense
@@ -229,79 +267,101 @@ function saveLine() {
               </li>
             </ul>
             <p v-else class="muted small">No matches.</p>
+
+            <!-- ESTIMATE: only when nothing fits -->
+            <button v-if="!showEstimate" class="link estimate-link" @click="openEstimate">
+              Can't find it? Enter an estimate.
+            </button>
+            <div v-else class="estimate">
+              <label>
+                About how much does the {{ name }} in this recipe cost? ($)
+                <input v-model.number="estimateInput" type="number" min="0" step="0.01" placeholder="0.25" />
+              </label>
+              <p v-if="estimateHint" class="warning small">{{ estimateHint }}</p>
+              <div class="row-buttons">
+                <button class="btn" @click="showEstimate = false">Cancel</button>
+                <button class="btn btn-primary" @click="saveEstimate">Use estimate</button>
+              </div>
+            </div>
           </div>
 
-          <!-- Once it can convert, say which density it uses, with a way to change it -->
-          <p v-if="p.id === pickedId && p.densityName && !changingDensity" class="convert muted small">
-            Converts using: {{ p.densityName }}
-            <button class="link" @click="changingDensity = true">Change</button>
+          <!-- Priced by her estimate: say so, with a way to undo it -->
+          <p v-if="p.id === pickedId && usingEstimate && !changingDensity" class="convert muted small">
+            Using your estimate: ${{ existingLine?.estimate }}
+            <button class="link" @click="setEstimate(null)">Change</button>
           </p>
-        </li>
-      </ul>
 
-      <!-- ADD TO PANTRY: an item she doesn't have yet -->
-      <button v-if="!showAdd" class="link add-link" @click="openAdd">+ Add to pantry</button>
+    <!-- Once it can convert, say which density it uses, with a way to change it -->
+    <p v-if="p.id === pickedId && p.densityName && !changingDensity" class="convert muted small">
+      Converts using: {{ p.densityName }}
+      <button class="link" @click="changingDensity = true">Change</button>
+    </p>
+    </li>
+    </ul>
 
-      <div v-else class="add-form">
-        <h2>Add to pantry</h2>
+    <!-- ADD TO PANTRY: an item she doesn't have yet -->
+    <button v-if="!showAdd" class="link add-link" @click="openAdd">+ Add to pantry</button>
 
+    <div v-else class="add-form">
+      <h2>Add to pantry</h2>
+
+      <label>
+        Name
+        <input v-model="newName" />
+      </label>
+
+      <!-- Closest match: sets the density. Optional: skip it if nothing fits -->
+      <label>Closest match (helps convert cups to pounds)</label>
+      <div v-if="newDensityName" class="chosen">
+        <span>✓ {{ newDensityName }}</span>
+        <button class="link" @click="newDensityName = null">Change</button>
+      </div>
+      <template v-else>
+        <input v-model="addQuery" />
+        <ul v-if="addResults.length" class="list">
+          <li v-for="d in addResults" :key="d.name">
+            <button class="pick" @click="newDensityName = d.name">{{ d.name }}</button>
+          </li>
+        </ul>
+        <p v-else class="muted small">No matches. That's okay, you can skip this.</p>
+      </template>
+
+      <label>
+        Label (optional)
+        <input v-model="newLabel" placeholder="organic, KA, Costco..." />
+      </label>
+
+      <div class="pair">
         <label>
-          Name
-          <input v-model="newName" />
+          Package size
+          <input v-model.number="newQuantity" type="number" min="0" step="any" />
         </label>
-
-        <!-- Closest match: sets the density. Optional: skip it if nothing fits -->
-        <label>Closest match (helps convert cups to pounds)</label>
-        <div v-if="newDensityName" class="chosen">
-          <span>✓ {{ newDensityName }}</span>
-          <button class="link" @click="newDensityName = null">Change</button>
-        </div>
-        <template v-else>
-          <input v-model="addQuery" />
-          <ul v-if="addResults.length" class="list">
-            <li v-for="d in addResults" :key="d.name">
-              <button class="pick" @click="newDensityName = d.name">{{ d.name }}</button>
-            </li>
-          </ul>
-          <p v-else class="muted small">No matches. That's okay, you can skip this.</p>
-        </template>
-
         <label>
-          Label (optional)
-          <input v-model="newLabel" placeholder="organic, KA, Costco..." />
+          Unit
+          <select v-model="newUnit">
+            <option value="" disabled>Pick a unit</option>
+            <option v-for="u in units" :key="u" :value="u">{{ u }}</option>
+          </select>
         </label>
+      </div>
 
-        <div class="pair">
-          <label>
-            Package size
-            <input v-model.number="newQuantity" type="number" min="0" step="any" />
-          </label>
-          <label>
-            Unit
-            <select v-model="newUnit">
-              <option value="" disabled>Pick a unit</option>
-              <option v-for="u in units" :key="u" :value="u">{{ u }}</option>
-            </select>
-          </label>
-        </div>
+      <label>
+        What you paid ($)
+        <input v-model.number="newCost" type="number" min="0" step="0.01" />
+      </label>
 
-        <label>
-          What you paid ($)
-          <input v-model.number="newCost" type="number" min="0" step="0.01" />
-        </label>
-
-        <p v-if="addHint" class="warning small">{{ addHint }}</p>
-        <div class="row-buttons">
-          <button class="btn" @click="showAdd = false">Cancel</button>
-          <button class="btn btn-primary" @click="addToPantry">Add to pantry</button>
-        </div>
+      <p v-if="addHint" class="warning small">{{ addHint }}</p>
+      <div class="row-buttons">
+        <button class="btn" @click="showAdd = false">Cancel</button>
+        <button class="btn btn-primary" @click="addToPantry">Add to pantry</button>
       </div>
     </div>
+  </div>
 
-    <!-- BOTTOM: back to Review (everything is already saved) -->
-    <div v-if="line" class="actions">
-      <NuxtLink to="/review" class="btn btn-primary">Done</NuxtLink>
-    </div>
+  <!-- BOTTOM: back to Review (everything is already saved) -->
+  <div v-if="line" class="actions">
+    <NuxtLink to="/review" class="btn btn-primary">Done</NuxtLink>
+  </div>
   </div>
 </template>
 
@@ -428,5 +488,14 @@ li:first-child .pick {
   gap: 12px;
   justify-content: flex-end;
   margin-top: 16px;
+}
+
+.estimate-link {
+  display: block;
+  margin: 12px 0 0;
+}
+
+.estimate {
+  margin-top: 12px;
 }
 </style>
