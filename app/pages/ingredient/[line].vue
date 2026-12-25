@@ -60,6 +60,50 @@ function pick(id: number) {
   saveLine()
 }
 
+// ---------- ADD TO PANTRY (an item she doesn't have yet) ----------
+
+// Is the form open? And its own scratch paper
+const showAdd = ref(false)
+const newName = ref('')                         // her name for it, pre-filled from the top
+const addQuery = ref('')                        // what's typed in the "closest match" search
+const newDensityName = ref<string | null>(null) // set only when she picks a match
+const newLabel = ref('')
+const newQuantity = ref<number | null>(null)
+const newUnit = ref('')
+const newCost = ref<number | null>(null)
+const addHint = ref('')
+
+// Density suggestions, as she types
+const addResults = computed(() => searchDensities(addQuery.value).slice(0, 8))
+
+// Open the form: name and search start with the line's name
+// (the unit stays empty on purpose: the bag's unit isn't the recipe's)
+function openAdd() {
+  newName.value = name.value
+  addQuery.value = name.value
+  newDensityName.value = null
+  newLabel.value = ''
+  newQuantity.value = null
+  newUnit.value = ''
+  newCost.value = null
+  addHint.value = ''
+  showAdd.value = true
+}
+
+// Create the pantry item only when every box makes sense, then pick it
+function addToPantry() {
+  const qty = newQuantity.value
+  const cost = newCost.value
+  if (!newName.value.trim()) { addHint.value = 'Enter a name.'; return }
+  if (typeof qty !== 'number' || qty <= 0) { addHint.value = 'Enter the package size.'; return }
+  if (!newUnit.value) { addHint.value = 'Pick the package unit.'; return }
+  if (typeof cost !== 'number' || cost <= 0) { addHint.value = 'Enter what you paid.'; return }
+
+  const id = pantryStore.addIngredient(newName.value, qty, newUnit.value, cost, newDensityName.value, newLabel.value.trim())
+  showAdd.value = false
+  pick(id)   // picking it also opens the density question if the units still can't convert
+}
+
 // ---------- DENSITY: ONLY WHEN THE UNITS CAN'T CONVERT ----------
 
 // True when she picked an item but the app can't convert the units yet
@@ -81,7 +125,7 @@ const densityResults = computed(() => searchDensities(densityQuery.value).slice(
 function pickDensity(densityName: string) {
   const p = pickedItem.value
   if (!p) return
-  pantryStore.updateIngredient(p.id, p.name, p.quantity, p.unit, p.cost, densityName)
+  pantryStore.updateIngredient(p.id, p.name, p.quantity, p.unit, p.cost, densityName, p.label)  // pass label through so it isn't wiped
   changingDensity.value = false
 }
 
@@ -167,7 +211,7 @@ function saveLine() {
       <ul v-else class="list">
         <li v-for="p in rankedPantry" :key="p.id">
           <button class="pick" :class="{ picked: p.id === pickedId }" @click="pick(p.id)">
-            <span>{{ p.name }}</span>
+            <span>{{ p.name }}<span v-if="p.label" class="muted"> · {{ p.label }}</span></span>
             <span class="muted small">{{ p.quantity }} {{ p.unit }} · ${{ p.cost }}</span>
             <span v-if="p.id === pickedId" class="accent">✓</span>
           </button>
@@ -194,6 +238,64 @@ function saveLine() {
           </p>
         </li>
       </ul>
+
+      <!-- ADD TO PANTRY: an item she doesn't have yet -->
+      <button v-if="!showAdd" class="link add-link" @click="openAdd">+ Add to pantry</button>
+
+      <div v-else class="add-form">
+        <h2>Add to pantry</h2>
+
+        <label>
+          Name
+          <input v-model="newName" />
+        </label>
+
+        <!-- Closest match: sets the density. Optional: skip it if nothing fits -->
+        <label>Closest match (helps convert cups to pounds)</label>
+        <div v-if="newDensityName" class="chosen">
+          <span>✓ {{ newDensityName }}</span>
+          <button class="link" @click="newDensityName = null">Change</button>
+        </div>
+        <template v-else>
+          <input v-model="addQuery" />
+          <ul v-if="addResults.length" class="list">
+            <li v-for="d in addResults" :key="d.name">
+              <button class="pick" @click="newDensityName = d.name">{{ d.name }}</button>
+            </li>
+          </ul>
+          <p v-else class="muted small">No matches. That's okay, you can skip this.</p>
+        </template>
+
+        <label>
+          Label (optional)
+          <input v-model="newLabel" placeholder="organic, KA, Costco..." />
+        </label>
+
+        <div class="pair">
+          <label>
+            Package size
+            <input v-model.number="newQuantity" type="number" min="0" step="any" />
+          </label>
+          <label>
+            Unit
+            <select v-model="newUnit">
+              <option value="" disabled>Pick a unit</option>
+              <option v-for="u in units" :key="u" :value="u">{{ u }}</option>
+            </select>
+          </label>
+        </div>
+
+        <label>
+          What you paid ($)
+          <input v-model.number="newCost" type="number" min="0" step="0.01" />
+        </label>
+
+        <p v-if="addHint" class="warning small">{{ addHint }}</p>
+        <div class="row-buttons">
+          <button class="btn" @click="showAdd = false">Cancel</button>
+          <button class="btn btn-primary" @click="addToPantry">Add to pantry</button>
+        </div>
+      </div>
     </div>
 
     <!-- BOTTOM: back to Review (everything is already saved) -->
@@ -301,5 +403,30 @@ li:first-child .pick {
 
 .actions .btn {
   text-decoration: none;
+}
+
+.add-link {
+  display: block;
+  margin: 12px 0 0;
+}
+
+.add-form {
+  margin-top: 16px;
+  padding-top: 4px;
+  border-top: 1px solid var(--color-border);
+}
+
+.chosen {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.row-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 16px;
 }
 </style>
