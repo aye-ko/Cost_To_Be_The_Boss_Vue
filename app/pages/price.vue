@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useRecipesStore, type Recipe } from '~/stores/recipes'
 import { usePantryStore } from '~/stores/pantry'
+import { useRecipesStore, type Recipe, type RecipeIngredient } from '~/stores/recipes'
+import type { ParseResult } from '~/utils/parser'
 import { useGlobalStore } from '~/stores/global'
 import { priceRecipe } from '~/utils/pricing'
 
@@ -31,8 +31,8 @@ const result = computed(() =>
 // 1) scanned lines she never linked to a pantry item
 const notLinked = computed(() =>
   recipeStore.parsedResults
-    .map((r, index) => ({ index, name: r.nameGuess || r.raw }))
-    .filter(r => !recipeStore.draftRecipeIngredients.some(d => d.lineIndex === r.index))
+    .map((r: ParseResult, index: number) => ({ index, name: r.nameGuess || r.raw }))
+    .filter((r: { index: number, name: string }) => !recipeStore.draftRecipeIngredients.some((d: RecipeIngredient) => d.lineIndex === r.index))
 )
 // 2) linked lines the math couldn't price (units don't convert, item gone)
 const notPriced = computed(() => (result.value.ok ? result.value.unpriced : []))
@@ -40,6 +40,21 @@ const notPriced = computed(() => (result.value.ok ? result.value.unpriced : []))
 const missingCount = computed(() => notLinked.value.length + notPriced.value.length)
 
 const money = (n: number) => `$${n.toFixed(2)}`
+
+
+// Save this recipe to her recipes (same name → update it, so she never gets duplicates)
+const saved = ref(false)
+function saveRecipe() {
+  const r = recipe.value
+  const ingredients = r.ingredients.map((line: RecipeIngredient) => ({ ...line }))   // a copy, so the next draft can't change it
+  const existing = recipeStore.recipes.find((x: Recipe) => x.name.trim().toLowerCase() === r.name.trim().toLowerCase())
+  if (existing) {
+    recipeStore.updateRecipe(existing.id, r.name, ingredients, r.servingsPerBatch, r.hoursPerBatch, r.profitMargin, r.batchesPerMonth)
+  } else {
+    recipeStore.addRecipe(r.name, ingredients, r.servingsPerBatch, r.hoursPerBatch, r.profitMargin, r.batchesPerMonth)
+  }
+  saved.value = true
+}
 </script>
 
 <template>
@@ -57,6 +72,12 @@ const money = (n: number) => `$${n.toFixed(2)}`
       <p class="warning">We couldn't price this yet.</p>
       <p class="small">{{ result.error }}</p>
       <NuxtLink to="/my-business" class="accent">Check your business basics</NuxtLink>
+    </div>
+
+    <!-- Save to her recipes (shows only when there's a price) -->
+    <div v-if="result.ok" class="save-row">
+      <span v-if="saved" class="accent">✓ Saved to your recipes</span>
+      <button class="btn btn-primary" @click="saveRecipe">{{ saved ? 'Save again' : 'Save recipe' }}</button>
     </div>
 
     <!-- What's missing from the price, each one a tap away from being fixed -->
@@ -132,5 +153,13 @@ h1 {
   border-top: 1px solid var(--color-border);
   color: inherit;
   text-decoration: none;
+}
+
+.save-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
 }
 </style>
