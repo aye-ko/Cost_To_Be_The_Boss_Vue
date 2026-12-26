@@ -67,13 +67,13 @@ const money = (n: number) => `$${n.toFixed(2)}`
       </p>
       <ul class="list">
         <li v-for="m in notLinked" :key="'l' + m.index">
-          <NuxtLink :to="`/ingredient/${m.index}`" class="row">
+          <NuxtLink to="/review" class="row">
             <span>{{ m.name }}</span>
             <span class="muted small">needs a price ›</span>
           </NuxtLink>
         </li>
         <li v-for="(u, i) in notPriced" :key="'p' + i">
-          <NuxtLink v-if="u.lineIndex !== null" :to="`/ingredient/${u.lineIndex}`" class="row">
+          <NuxtLink v-if="u.lineIndex !== null" to="/review" class="row">
             <span>{{ u.name }}</span>
             <span class="muted small">{{ u.reason }} ›</span>
           </NuxtLink>
