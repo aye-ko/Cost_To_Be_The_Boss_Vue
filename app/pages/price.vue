@@ -22,17 +22,22 @@ const recipe = computed<Recipe>(() => ({
   ingredients: recipeStore.draftRecipeIngredients
 }))
 
-// The tested math does all the work
+// The tested math does all the work (lines it can't price are skipped and listed, never blocking)
 const result = computed(() =>
   priceRecipe(recipe.value, pantryStore.ingredients, hourlyWage.value, monthlyOverhead.value, monthlyHoursWorked.value)
 )
 
-// Scanned lines that never got linked to a pantry item: they're NOT in this price
-const missing = computed(() =>
-  recipeStore.parsedResults.filter((_, i) =>
-    !recipeStore.draftRecipeIngredients.some(r => r.lineIndex === i)
-  ).length
+// Everything NOT in this price, so she can fix it:
+// 1) scanned lines she never linked to a pantry item
+const notLinked = computed(() =>
+  recipeStore.parsedResults
+    .map((r, index) => ({ index, name: r.nameGuess || r.raw }))
+    .filter(r => !recipeStore.draftRecipeIngredients.some(d => d.lineIndex === r.index))
 )
+// 2) linked lines the math couldn't price (units don't convert, item gone)
+const notPriced = computed(() => (result.value.ok ? result.value.unpriced : []))
+
+const missingCount = computed(() => notLinked.value.length + notPriced.value.length)
 
 const money = (n: number) => `$${n.toFixed(2)}`
 </script>
@@ -51,13 +56,34 @@ const money = (n: number) => `$${n.toFixed(2)}`
     <div v-else class="card">
       <p class="warning">We couldn't price this yet.</p>
       <p class="small">{{ result.error }}</p>
+      <NuxtLink to="/my-business" class="accent">Check your business basics</NuxtLink>
     </div>
 
-    <p v-if="missing > 0" class="warning small note">
-      {{ missing }} ingredient{{ missing === 1 ? '' : 's' }} still need{{ missing === 1 ? 's' : '' }} a price,
-      so this price is too low.
-      <NuxtLink to="/review" class="accent">Finish ingredients</NuxtLink>
-    </p>
+    <!-- What's missing from the price, each one a tap away from being fixed -->
+    <div v-if="missingCount > 0" class="card missing">
+      <p class="warning">
+        {{ missingCount }} ingredient{{ missingCount === 1 ? " isn't" : "s aren't" }} in this price yet,
+        so it's too low.
+      </p>
+      <ul class="list">
+        <li v-for="m in notLinked" :key="'l' + m.index">
+          <NuxtLink :to="`/ingredient/${m.index}`" class="row">
+            <span>{{ m.name }}</span>
+            <span class="muted small">needs a price ›</span>
+          </NuxtLink>
+        </li>
+        <li v-for="(u, i) in notPriced" :key="'p' + i">
+          <NuxtLink v-if="u.lineIndex !== null" :to="`/ingredient/${u.lineIndex}`" class="row">
+            <span>{{ u.name }}</span>
+            <span class="muted small">{{ u.reason }} ›</span>
+          </NuxtLink>
+          <span v-else class="row">
+            <span>{{ u.name }}</span>
+            <span class="muted small">{{ u.reason }}</span>
+          </span>
+        </li>
+      </ul>
+    </div>
   </div>
 </template>
 
@@ -67,5 +93,7 @@ h1 { font-weight: 400; font-size: 40px; margin: 8px 0 16px; }
 .small { font-size: 13px; }
 .big { font-size: 48px; font-weight: 500; margin: 4px 0; color: var(--color-accent); }
 .accent { color: var(--color-accent); }
-.note { margin-top: 16px; }
+.missing { margin-top: 16px; }
+.list { list-style: none; margin: 12px 0 0; padding: 0; }
+.row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--color-border); color: inherit; text-decoration: none; }
 </style>

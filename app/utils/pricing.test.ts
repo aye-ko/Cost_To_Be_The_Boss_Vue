@@ -1,219 +1,161 @@
 import { describe, it, expect } from 'vitest';
 import { priceRecipe } from './pricing';
 import type { Ingredient } from '~/stores/pantry';
+
 describe('priceRecipe', () => {
     it('should calculate batch and serving price correctly', () => {
         const recipe = {
-            id: 1,
-            name: 'test recipe',
-            hoursPerBatch: 1,
-            servingsPerBatch: 10,
-            profitMargin: 0.10,
-            batchesPerMonth: 100,
-            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup', estimate: null, lineIndex: null  }]
+            id: 1, name: 'test recipe', hoursPerBatch: 1, servingsPerBatch: 10, profitMargin: 0.10, batchesPerMonth: 100,
+            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup', estimate: null, lineIndex: null }]
         };
-
         const pantry = [
-            { id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1, densityName: null }
+            { id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1, densityName: null, label: '' }
         ];
-
-
-        const hourlyWage = 10;
-        const monthlyOverhead = 100;
-        const monthlyHoursWorked = 100;
-
-
-        const result = priceRecipe(recipe, pantry, hourlyWage, monthlyOverhead, monthlyHoursWorked);
-
+        const result = priceRecipe(recipe, pantry, 10, 100, 100);
         expect(result.ok).toBe(true);
         if (result.ok) {
             expect(result.batchPrice).toBeCloseTo(13.33, 2);
             expect(result.servingPrice).toBeCloseTo(1.33, 2);
+            expect(result.unpriced).toEqual([]);
         }
     });
 
-    // Error case where hourlyWage is null
     it('should return error when hourlyWage is null', () => {
         const recipe = {
-            id: 1,
-            name: 'test recipe',
-            hoursPerBatch: 1,
-            servingsPerBatch: 10,
-            profitMargin: 0.10,
-            batchesPerMonth: 100,
-            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup', estimate: null, lineIndex: null}]
+            id: 1, name: 'test recipe', hoursPerBatch: 1, servingsPerBatch: 10, profitMargin: 0.10, batchesPerMonth: 100,
+            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup', estimate: null, lineIndex: null }]
         };
-
-        const pantry = [
-            { id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1, densityName: null }
-        ];
-
+        const pantry = [{ id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1, densityName: null, label: '' }];
         const result = priceRecipe(recipe, pantry, null, 100, 100);
         expect(result.ok).toBe(false);
-        if (!result.ok) {
-            expect(result.error).toBe('Hourly wage is required for pricing');
-        }
+        if (!result.ok) expect(result.error).toBe('Hourly wage is required for pricing');
     });
 
-    // Error case where monthlyOverhead is null
     it('should return error when monthlyOverhead is null', () => {
         const recipe = {
-            id: 1,
-            name: 'test recipe',
-            hoursPerBatch: 1,
-            servingsPerBatch: 10,
-            batchesPerMonth: 100,
-            profitMargin: 0.10,
-            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup', estimate: null, lineIndex: null  }]
+            id: 1, name: 'test recipe', hoursPerBatch: 1, servingsPerBatch: 10, profitMargin: 0.10, batchesPerMonth: 100,
+            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup', estimate: null, lineIndex: null }]
         };
-        const pantry = [
-            { id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1, densityName: null }
-        ];
+        const pantry = [{ id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1, densityName: null, label: '' }];
         const result = priceRecipe(recipe, pantry, 10, null, 100);
         expect(result.ok).toBe(false);
-        if (!result.ok) {
-            expect(result.error).toBe('Monthly overhead is required for pricing');
-        }
+        if (!result.ok) expect(result.error).toBe('Monthly overhead is required for pricing');
     });
 
-    // Error case where monthlyHoursWorked is null
     it('should return error when monthlyHoursWorked is null', () => {
         const recipe = {
-            id: 1,
-            name: 'test recipe',
-            hoursPerBatch: 1,
-            servingsPerBatch: 10,
-            profitMargin: 0.10,
-            batchesPerMonth: 100,
-            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup', estimate: null, lineIndex: null  }]
+            id: 1, name: 'test recipe', hoursPerBatch: 1, servingsPerBatch: 10, profitMargin: 0.10, batchesPerMonth: 100,
+            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup', estimate: null, lineIndex: null }]
         };
-
-        const pantry = [
-            { id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1, densityName: null }
-        ];
+        const pantry = [{ id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1, densityName: null, label: '' }];
         const result = priceRecipe(recipe, pantry, 10, 100, null);
         expect(result.ok).toBe(false);
-        if (!result.ok) {
-            expect(result.error).toBe('Monthly hours worked is required for pricing');
-        }
+        if (!result.ok) expect(result.error).toBe('Monthly hours worked is required for pricing');
     });
 
-    // Error case where monthlyHoursWorked is zero
     it('should return error when monthlyHoursWorked is zero', () => {
         const recipe = {
-            id: 1,
-            name: 'test recipe',
-            hoursPerBatch: 1,
-            servingsPerBatch: 10,
-            profitMargin: 0.10,
-            batchesPerMonth: 100,
-            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup', estimate: null, lineIndex: null  }]
+            id: 1, name: 'test recipe', hoursPerBatch: 1, servingsPerBatch: 10, profitMargin: 0.10, batchesPerMonth: 100,
+            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup', estimate: null, lineIndex: null }]
         };
-        const pantry = [
-            { id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1, densityName: null }
-        ];
+        const pantry = [{ id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1, densityName: null, label: '' }];
         const result = priceRecipe(recipe, pantry, 10, 100, 0);
         expect(result.ok).toBe(false);
-        if (!result.ok) {
-            expect(result.error).toBe('Monthly hours worked cannot be zero');
-        }
+        if (!result.ok) expect(result.error).toBe('Monthly hours worked cannot be zero');
     });
-    // Error case where an ingredient is missing from the pantry
-    it('should return error when an ingredient is missing from the pantry', () => {
+
+    // CHANGED: a missing pantry item no longer blocks the price; it is skipped and counted
+    it('skips an ingredient that is missing from the pantry, and counts it', () => {
         const recipe = {
-            id: 1,
-            name: 'test recipe',
-            hoursPerBatch: 1,
-            servingsPerBatch: 10,
-            batchesPerMonth: 100,
-            profitMargin: 0.10,
-            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup', estimate: null, lineIndex: null  }]
+            id: 1, name: 'test recipe', hoursPerBatch: 1, servingsPerBatch: 10, profitMargin: 0.10, batchesPerMonth: 100,
+            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup', estimate: null, lineIndex: 0 }]
         };
-        const pantry: Ingredient[] = []; // empty pantry  
+        const pantry: Ingredient[] = [];
         const result = priceRecipe(recipe, pantry, 10, 100, 100);
-        expect(result.ok).toBe(false);
-        if (!result.ok) {
-            expect(result.error).toBe('An ingredient in this recipe is missing from the pantry, please add it to pantry or remove it from the recipe');
+        expect(result.ok).toBe(true);
+        if (result.ok) {
+            expect(result.unpriced.length).toBe(1);
+            expect(result.unpriced[0]?.lineIndex).toBe(0);
+            expect(result.batchPrice).toBeCloseTo(12.22, 2); // labor 10 + overhead 1, no ingredients, / 0.9
         }
-
     });
 
-    // Error case where ingredient unit conversion is each to grams
-    it('should return error when ingredient unit conversion is incompatible', () => {
+    // CHANGED: units that can't convert no longer block the price; skipped and counted with a plain reason
+    it('skips an ingredient whose units cannot convert, with a plain-language reason', () => {
         const recipe = {
-            id: 1,
-            name: 'test recipe',
-            hoursPerBatch: 1,
-            servingsPerBatch: 10,
-            batchesPerMonth: 100,
-            profitMargin: 0.10,
-            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'each', estimate: null, lineIndex: null  }]
+            id: 1, name: 'test recipe', hoursPerBatch: 1, servingsPerBatch: 10, profitMargin: 0.10, batchesPerMonth: 100,
+            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'each', estimate: null, lineIndex: 2 }]
+        };
+        const pantry = [{ id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1, densityName: null, label: '' }];
+        const result = priceRecipe(recipe, pantry, 10, 100, 100);
+        expect(result.ok).toBe(true);
+        if (result.ok) {
+            expect(result.unpriced).toEqual([
+                { lineIndex: 2, name: 'Wheat, flour, white', reason: 'is bought in cups but the recipe uses pieces' }
+            ]);
+        }
+    });
+
+    // NEW: one bad line doesn't stop the good lines from being priced
+    it('prices the good lines even when another line cannot be priced', () => {
+        const recipe = {
+            id: 1, name: 'test recipe', hoursPerBatch: 1, servingsPerBatch: 10, profitMargin: 0.10, batchesPerMonth: 100,
+            ingredients: [
+                { ingredientId: 1, quantity: 1, unit: 'cup', estimate: null, lineIndex: 0 },       // flour: $1
+                { ingredientId: 2, quantity: 1, unit: 'teaspoon', estimate: null, lineIndex: 1 }   // cayenne: can't convert
+            ]
         };
         const pantry = [
-            { id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1, densityName: null }
+            { id: 1, name: 'flour', quantity: 1, unit: 'cup', cost: 1, densityName: null, label: '' },
+            { id: 2, name: 'cayenne', quantity: 2, unit: 'ounce', cost: 5, densityName: null, label: '' }
         ];
         const result = priceRecipe(recipe, pantry, 10, 100, 100);
-        expect(result.ok).toBe(false);
-        if (!result.ok) {
-            expect(result.error).toBe("Wheat, flour, white is in your pantry as cup, but recipe calls for  each.  These can't be converted automatically - please use matching units on both sides.");
+        expect(result.ok).toBe(true);
+        if (result.ok) {
+            expect(result.batchPrice).toBeCloseTo(13.33, 2);   // same as flour alone
+            expect(result.unpriced.map(u => u.name)).toEqual(['cayenne']);
         }
     });
 
     it('uses the density she picked, not the name she typed', () => {
         const recipe = {
-            id: 1, name: 'test recipe', hoursPerBatch: 1, servingsPerBatch: 10,
-            profitMargin: 0.10, batchesPerMonth: 100,
-            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup', estimate: null, lineIndex: null  }]
+            id: 1, name: 'test recipe', hoursPerBatch: 1, servingsPerBatch: 10, profitMargin: 0.10, batchesPerMonth: 100,
+            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup', estimate: null, lineIndex: null }]
         }
-        const pantry = [
-            { id: 1, name: 'floir', quantity: 1, unit: 'pound', cost: 1, densityName: 'Wheat, flour, white' }
-        ]
+        const pantry = [{ id: 1, name: 'floir', quantity: 1, unit: 'pound', cost: 1, densityName: 'Wheat, flour, white', label: '' }]
         const result = priceRecipe(recipe, pantry, 10, 100, 100)
-        expect(result.ok).toBe(true)
+        expect(result.ok && result.unpriced.length === 0).toBe(true)
     });
 
     it('ignores the typed name when she picked nothing', () => {
         const recipe = {
-            id: 1, name: 'test recipe', hoursPerBatch: 1, servingsPerBatch: 10,
-            profitMargin: 0.10, batchesPerMonth: 100,
-            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup', estimate: null, lineIndex: null  }]
+            id: 1, name: 'test recipe', hoursPerBatch: 1, servingsPerBatch: 10, profitMargin: 0.10, batchesPerMonth: 100,
+            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup', estimate: null, lineIndex: null }]
         }
-        const pantry = [
-            { id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'pound', cost: 1, densityName: null }
-        ]
+        const pantry = [{ id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'pound', cost: 1, densityName: null, label: '' }]
         const result = priceRecipe(recipe, pantry, 10, 100, 100)
-        expect(result.ok).toBe(false)
+        expect(result.ok && result.unpriced.length === 1).toBe(true)
     });
 
     it('uses her estimate when the units cannot convert', () => {
         const recipe = {
-            id: 1, name: 'test recipe', hoursPerBatch: 1, servingsPerBatch: 10,
-            profitMargin: 0.10, batchesPerMonth: 100,
+            id: 1, name: 'test recipe', hoursPerBatch: 1, servingsPerBatch: 10, profitMargin: 0.10, batchesPerMonth: 100,
             ingredients: [{ ingredientId: 1, quantity: 2, unit: 'tablespoon', estimate: 0.50, lineIndex: null }]
         }
-        const pantry = [
-            { id: 1, name: 'cumin', quantity: 4, unit: 'ounce', cost: 5, densityName: null }
-        ]
+        const pantry = [{ id: 1, name: 'cumin', quantity: 4, unit: 'ounce', cost: 5, densityName: null, label: '' }]
         const result = priceRecipe(recipe, pantry, 10, 100, 100)
         expect(result.ok).toBe(true)
-        if (result.ok) {
-            expect(result.batchPrice).toBeCloseTo(12.78, 2)
-        }
+        if (result.ok) expect(result.batchPrice).toBeCloseTo(12.78, 2)
     });
 
     it('uses the real conversion even when an old estimate exists', () => {
         const recipe = {
-            id: 1, name: 'test recipe', hoursPerBatch: 1, servingsPerBatch: 10,
-            profitMargin: 0.10, batchesPerMonth: 100,
-            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup', estimate: 5, lineIndex: null}]
+            id: 1, name: 'test recipe', hoursPerBatch: 1, servingsPerBatch: 10, profitMargin: 0.10, batchesPerMonth: 100,
+            ingredients: [{ ingredientId: 1, quantity: 1, unit: 'cup', estimate: 5, lineIndex: null }]
         }
-        const pantry = [
-            { id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1, densityName: 'Wheat, flour, white' }
-        ]
+        const pantry = [{ id: 1, name: 'Wheat, flour, white', quantity: 1, unit: 'cup', cost: 1, densityName: 'Wheat, flour, white', label: '' }]
         const result = priceRecipe(recipe, pantry, 10, 100, 100)
         expect(result.ok).toBe(true)
-        if (result.ok) {
-            expect(result.batchPrice).toBeCloseTo(13.33, 2)
-        }
+        if (result.ok) expect(result.batchPrice).toBeCloseTo(13.33, 2)
     });
 })

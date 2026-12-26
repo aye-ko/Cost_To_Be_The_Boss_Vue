@@ -140,7 +140,7 @@ function goNext() {
 
 function continueAnyway() {
   showMissing.value = false
-  navigateTo('/recipes') // TEMPORARY: until Recipe details is built
+  navigateTo('/recipe-details') // TEMPORARY: until Recipe details is built
 }
 
 function clearAll() {

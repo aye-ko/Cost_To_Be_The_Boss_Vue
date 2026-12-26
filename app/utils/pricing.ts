@@ -2,9 +2,11 @@ import type { Recipe, RecipeIngredient } from '~/stores/recipes'
 import type { Ingredient } from '~/stores/pantry'
 import { convert } from '~/utils/conversion'
 
+// A line the app couldn't price, and why (in plain words she can act on)
+export type UnpricedLine = { lineIndex: number | null, name: string, reason: string }
 
 export type PricingResult =
-    | { ok: true, batchPrice: number, servingPrice: number }
+    | { ok: true, batchPrice: number, servingPrice: number, unpriced: UnpricedLine[] }
     | { ok: false, error: string }
 
 export function priceRecipe(
@@ -13,7 +15,6 @@ export function priceRecipe(
     hourlyWage: number | null,
     monthlyOverhead: number | null,
     monthlyHoursWorked: number | null
-
 ): PricingResult {
 
     if (hourlyWage === null) {
@@ -27,31 +28,41 @@ export function priceRecipe(
     }
     if (monthlyHoursWorked === 0) {
         return { ok: false, error: 'Monthly hours worked cannot be zero' }
-
     }
+
+    // Price every line we can; skip and remember the ones we can't (one bad line never blocks the price)
     let totalIngredientCost = 0
+    const unpriced: UnpricedLine[] = []
 
     for (const recipeIngredient of recipe.ingredients) {
-        const ingredientPriceResult = priceIngredient(recipeIngredient, pantry)
-        if (!ingredientPriceResult.ok) {
-            return { ok: false, error: ingredientPriceResult.error }
+        const line = priceIngredient(recipeIngredient, pantry)
+        if (line.ok) {
+            totalIngredientCost += line.cost
+        } else {
+            unpriced.push({ lineIndex: recipeIngredient.lineIndex, name: line.name, reason: line.reason })
         }
-        totalIngredientCost += ingredientPriceResult.cost
     }
+
     const laborCost = hourlyWage * recipe.hoursPerBatch
     const overheadForThisBatch = (monthlyOverhead / monthlyHoursWorked) * recipe.hoursPerBatch
     const totalCost = totalIngredientCost + laborCost + overheadForThisBatch
     const batchPrice = totalCost / (1 - recipe.profitMargin)
     const servingPrice = batchPrice / recipe.servingsPerBatch
 
-    return { ok: true, batchPrice, servingPrice }
-
+    return { ok: true, batchPrice, servingPrice, unpriced }
 }
 
-function priceIngredient(recipeIngredient: RecipeIngredient, pantry: Ingredient[]): { ok: true, cost: number } | { ok: false, error: string } {
+// "cup" → "cups", "each" → "pieces" (for messages she reads)
+function plural(unit: string): string {
+    return unit === 'each' ? 'pieces' : `${unit}s`
+}
+
+function priceIngredient(recipeIngredient: RecipeIngredient, pantry: Ingredient[]):
+    { ok: true, cost: number } | { ok: false, name: string, reason: string } {
+
     const pantryIngredient = pantry.find(i => i.id === recipeIngredient.ingredientId)
     if (!pantryIngredient) {
-        return { ok: false, error: `An ingredient in this recipe is missing from the pantry, please add it to pantry or remove it from the recipe` }
+        return { ok: false, name: 'An ingredient', reason: "isn't in your pantry anymore" }
     }
 
     const conversionResult = convert(pantryIngredient.densityName,
@@ -61,17 +72,17 @@ function priceIngredient(recipeIngredient: RecipeIngredient, pantry: Ingredient[
         pantryIngredient.unit)
 
     if (conversionResult === null) {
+        // Can't convert: use her estimate if she gave one
         if (typeof recipeIngredient.estimate === 'number') {
             return { ok: true, cost: recipeIngredient.estimate }
         }
         return {
             ok: false,
-            error: `${pantryIngredient.name} is in your pantry as ${pantryIngredient.unit}, but recipe calls for  ${recipeIngredient.unit}.  These can't be converted automatically - please use matching units on both sides.`
+            name: pantryIngredient.name,
+            reason: `is bought in ${plural(pantryIngredient.unit)} but the recipe uses ${plural(recipeIngredient.unit)}`
         }
     }
 
     const cost = (conversionResult.recipe_g / conversionResult.pantry_g) * pantryIngredient.cost
     return { ok: true, cost }
-
 }
-
