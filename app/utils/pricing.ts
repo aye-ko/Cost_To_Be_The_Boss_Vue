@@ -57,8 +57,7 @@ function plural(unit: string): string {
     return unit === 'each' ? 'pieces' : `${unit}s`
 }
 
-function priceIngredient(recipeIngredient: RecipeIngredient, pantry: Ingredient[]):
-    { ok: true, cost: number } | { ok: false, name: string, reason: string } {
+export function priceIngredient(recipeIngredient: RecipeIngredient, pantry: Ingredient[]): { ok: true, cost: number } | { ok: false, name: string, reason: string } {
 
     const pantryIngredient = pantry.find(i => i.id === recipeIngredient.ingredientId)
     if (!pantryIngredient) {

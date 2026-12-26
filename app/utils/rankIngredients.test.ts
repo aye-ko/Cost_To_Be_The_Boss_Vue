@@ -42,5 +42,5 @@ describe('rankIngredients', () => {
         expect(result.length).toBeGreaterThan(0);
         expect(top.name).toBe('Wheat, flour, white');
     })
-    
+
 });

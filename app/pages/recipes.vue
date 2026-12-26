@@ -10,22 +10,26 @@
 
         <div>
             <label for="servings-per-batch">Servings per Batch: </label>
-            <input id = "servings-per-batch" type="number" v-model.number="recipeStore.draftRecipeServingsPerBatch" min="1" placeholder="Servings per Batch" />
+            <input id="servings-per-batch" type="number" v-model.number="recipeStore.draftRecipeServingsPerBatch"
+                min="1" placeholder="Servings per Batch" />
         </div>
 
         <div>
             <label for="hours-per-batch">Hours per Batch: </label>
-            <input id = "hours-per-batch" type="number" v-model.number="recipeStore.draftRecipeHoursPerBatch" min="0" placeholder="Hours per Batch" />
+            <input id="hours-per-batch" type="number" v-model.number="recipeStore.draftRecipeHoursPerBatch" min="0"
+                placeholder="Hours per Batch" />
         </div>
 
         <div>
             <label for="profit-margin">Profit Margin: </label>
-            <input id= "profit-margin" type="number" v-model.number="recipeStore.draftRecipeProfitMargin" min="0" max="1" step="0.01" placeholder="Profit Margin (e.g. 0.30 for 30%)" />    
+            <input id="profit-margin" type="number" v-model.number="recipeStore.draftRecipeProfitMargin" min="0" max="1"
+                step="0.01" placeholder="Profit Margin (e.g. 0.30 for 30%)" />
         </div>
 
         <div>
             <label for="batches-per-month">Batches per Month: </label>
-            <input id= "batches-per-month" type="number" v-model.number="recipeStore.draftRecipeBatchesPerMonth" min="1" placeholder="Batches per Month" />
+            <input id="batches-per-month" type="number" v-model.number="recipeStore.draftRecipeBatchesPerMonth" min="1"
+                placeholder="Batches per Month" />
         </div>
         <div>
             <h3>Upload File(PNG or JPG only)</h3>
@@ -42,38 +46,38 @@
                     {{ result.quantity }} {{ result.unit }} {{ result.nameGuess }}
                     <span v-if="result.verdict === 'warning'"> check unit </span>
                     <button v-if="!isInDraft(result)" @click="acceptLine(result, index)">Add To Pantry</button>
-                    
-                    <div v-if="noMatchFormIndex === index" >
+
+                    <div v-if="noMatchFormIndex === index">
                         <label class="scan-form-label">
-                            Name: 
-                            <input v-model="newPantryName" placeholder="Ingredient Name" /> 
+                            Name:
+                            <input v-model="newPantryName" placeholder="Ingredient Name" />
                         </label>
 
                         <label class="scan-form-label">
-                            Quantity: 
-                            <input v-model.number="newPantryQuantity" type="number"/>
+                            Quantity:
+                            <input v-model.number="newPantryQuantity" type="number" />
                         </label>
 
                         <label class="scan-form-label">
-                            Unit: 
+                            Unit:
                             <select id="unit" v-model="newPantryUnit">
                                 <option value=""></option>
                                 <option v-for="unit in units" :key="unit" :value="unit">
-                                {{ unit }}
+                                    {{ unit }}
                                 </option>
                             </select>
                         </label>
-                        
+
                         <label class="scan-form-label">
-                            Cost/Price: 
-                            <input v-model.number="newPantryCost" type="number"/>
+                            Cost/Price:
+                            <input v-model.number="newPantryCost" type="number" />
                         </label>
                         <button @click="saveNoMatch(result, index)">Save</button>
 
                     </div>
                 </li>
             </ul>
-        
+
         </div>
 
         <div>
@@ -96,33 +100,34 @@
                 </option>
             </select>
         </div>
-        
+
         <div>
             <label for="quantity">Quantity: </label>
             <input type="number" v-model.number="newCookingQuantity" placeholder="Quantity" />
-        <select v-model="newCookingUnit">
-            <option value="">-- Select unit --</option>
-            <option v-for="unit in allowedUnits" :key="unit" :value="unit">
-                {{ unit }}
-            </option>
-        </select>
+            <select v-model="newCookingUnit">
+                <option value="">-- Select unit --</option>
+                <option v-for="unit in allowedUnits" :key="unit" :value="unit">
+                    {{ unit }}
+                </option>
+            </select>
 
         </div>
-        
-        
+
+
         <button @click="addIngredientToRecipe">Add Ingredient</button>
-        
+
         <h4>Recipe Ingredients</h4>
 
         <!-- add delete ingredient button and  edit button let it persist through refresh-->
         <ul>
-            <li v-for="(ingredient,index) in recipeStore.draftRecipeIngredients" :key="index">
+            <li v-for="(ingredient, index) in recipeStore.draftRecipeIngredients" :key="index">
                 <template v-if="editingIngredientIndex === index">
                     <!-- Edit Mode -->
                     <!-- Ingredient select -->
                     <select v-model="editingIngredientDraft.ingredientId">
                         <option :value="null">-- Select an ingredient --</option>
-                        <option v-for="ingredient in pantryStore.ingredients" :key="ingredient.id" :value="ingredient.id">
+                        <option v-for="ingredient in pantryStore.ingredients" :key="ingredient.id"
+                            :value="ingredient.id">
                             {{ ingredient.name }}
                         </option>
                     </select>
@@ -130,24 +135,25 @@
                     <input type="number" v-model.number="editingIngredientDraft.quantity" placeholder="Quantity" />
                     <!-- unit select over editAllowedUnit -->
                     <select v-model="editingIngredientDraft.unit">
-                        <option value="">-- Select unit --</option>  
+                        <option value="">-- Select unit --</option>
                         <option v-for="unit in editAllowedUnits" :key="unit" :value="unit">
                             {{ unit }}
                         </option>
                     </select>
-                    <button @click = "cancelIngredientEdit"> Cancel</button>
-                    <button @click = "saveIngredientEdit"> Save</button>
+                    <button @click="cancelIngredientEdit"> Cancel</button>
+                    <button @click="saveIngredientEdit"> Save</button>
                 </template>
                 <template v-else>
-                    {{ pantryStore.ingredients.find(i => i.id === ingredient.ingredientId)?.name }} - {{ ingredient.quantity }} {{ ingredient.unit }}
+                    {{pantryStore.ingredients.find(i => i.id === ingredient.ingredientId)?.name}} - {{
+                    ingredient.quantity }} {{ ingredient.unit }}
                     <button @click="editRecipeIngredient(index)">Edit</button>
                     <button @click="removeRecipeIngredient(index)">Delete</button>
                 </template>
             </li>
         </ul>
-        
+
         <div>
-            <button @click="addRecipe">Add Recipe</button>   
+            <button @click="addRecipe">Add Recipe</button>
         </div>
 
         <div>
@@ -155,7 +161,7 @@
         </div>
 
         <h4>Saved Recipes</h4>
-        <p v-if="recipeStore.recipes.length===0">No recipes yet.</p>
+        <p v-if="recipeStore.recipes.length === 0">No recipes yet.</p>
         <ul v-else>
             <li v-for="recipe in recipeStore.recipes" :key="recipe.id">
                 <!-- Edit Mode -->
@@ -178,26 +184,29 @@
                     </div>
                     <div>
                         <label for="edit-batches-per-month">Batches per Month: </label>
-                        <input type="number" v-model.number="editDraft.batchesPerMonth" min="1" placeholder="1"/>
+                        <input type="number" v-model.number="editDraft.batchesPerMonth" min="1" placeholder="1" />
                     </div>
-                    
+
                     <button @click="saveEdit">Save</button>
                     <button @click="cancelEdit">Cancel</button>
-                    
+
                     <!--List ingredients and edit them as well-->
                     <h5>Ingredients</h5>
                     <ul>
                         <li v-for="(ingredient, index) in editDraft.ingredients" :key="ingredient.ingredientId">
-                            {{ pantryStore.ingredients.find(i => i.id === ingredient.ingredientId)?.name }} - {{ ingredient.quantity }} {{ ingredient.unit }} <button @click="removeIngredientFromRecipeDraft(index)">Delete</button>
+                            {{pantryStore.ingredients.find(i => i.id === ingredient.ingredientId)?.name}} - {{
+                            ingredient.quantity }} {{ ingredient.unit }} <button
+                                @click="removeIngredientFromRecipeDraft(index)">Delete</button>
                         </li>
                     </ul>
                     <!--add ingredient sub form -->
-                    
+
                     <select v-model="editSubFormIngredientId">
                         <option :value="null">-- Select an ingredient --</option>
-                        <option v-for="ingredient in pantryStore.ingredients" :key="ingredient.id" :value="ingredient.id">
+                        <option v-for="ingredient in pantryStore.ingredients" :key="ingredient.id"
+                            :value="ingredient.id">
                             {{ ingredient.name }}
-                        </option>               
+                        </option>
                     </select>
                     <input type="number" v-model.number="editSubFormCookingQuantity" min="0" placeholder="Quantity" />
                     <select v-model="editSubFormCookingUnit">
@@ -214,11 +223,13 @@
                     </div>
 
                 </template>
-                
+
 
                 <!--Normal Mode-->
                 <template v-else>
-                    {{ recipe.name }} - {{ recipe.servingsPerBatch }} Servings per Batch, {{ recipe.hoursPerBatch }} Hours per Batch, {{ (recipe.profitMargin * 100).toFixed(0) }}% Profit Margin, {{ recipe.batchesPerMonth }} Batches per Month
+                    {{ recipe.name }} - {{ recipe.servingsPerBatch }} Servings per Batch, {{ recipe.hoursPerBatch }}
+                    Hours per Batch, {{ (recipe.profitMargin * 100).toFixed(0) }}% Profit Margin, {{
+                        recipe.batchesPerMonth }} Batches per Month
                     <button @click="startEdit(recipe)">Edit</button>
                     <button @click="confirmDelete(recipe.id)">Delete</button>
                 </template>
@@ -230,9 +241,9 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { usePantryStore } from '~/stores/pantry'
-import { useRecipesStore, type RecipeIngredient, type Recipe  } from '~/stores/recipes'
+import { useRecipesStore, type RecipeIngredient, type Recipe } from '~/stores/recipes'
 import { unitKind } from '~/utils/conversion'
-import  densities  from '~/data/densities.json'
+import densities from '~/data/densities.json'
 import { units } from '~/utils/units'
 import { parseIngredientLine, type ParseResult } from '~/utils/parser'
 import { matchPantry } from '~/utils/matchPantry'
@@ -245,7 +256,7 @@ const config = useRuntimeConfig()
 const newIngredientId = ref<number | null>(null)
 const newCookingQuantity = ref(1)
 const newCookingUnit = ref('')
-const editingId = ref<number|null>(null)
+const editingId = ref<number | null>(null)
 const editDraft = ref<Recipe | null>(null)
 const editSubFormIngredientId = ref<number | null>(null)
 const editSubFormCookingQuantity = ref(1)
@@ -273,8 +284,8 @@ const status = ref<'idle' | 'loading' | 'error' | 'done'>('idle')
 const errorMessage = ref('')
 
 function editRecipeIngredient(index: number) {
-    const ingredient =  recipeStore.draftRecipeIngredients[index]
-    if(!ingredient) return
+    const ingredient = recipeStore.draftRecipeIngredients[index]
+    if (!ingredient) return
     editingIngredientIndex.value = index
     editingIngredientDraft.value = { ...ingredient }
 }
@@ -298,9 +309,9 @@ function saveIngredientEdit() {
         return
     }
 
-    recipeStore.draftRecipeIngredients[editingIngredientIndex.value] = { 
-        ingredientId: draft.ingredientId, 
-        quantity: draft.quantity, 
+    recipeStore.draftRecipeIngredients[editingIngredientIndex.value] = {
+        ingredientId: draft.ingredientId,
+        quantity: draft.quantity,
         unit: draft.unit,
         estimate: null, lineIndex: null
     }
@@ -310,27 +321,27 @@ function saveIngredientEdit() {
 }
 
 // a function to replace the steps in allowedUnits so I can reuse it in editing
-function unitForIngredient(id: (number | null)): string[] { 
+function unitForIngredient(id: (number | null)): string[] {
     if (!id) return units
-    const idName = pantryStore.ingredients.find( i => i.id === id )
-    if (!idName){return units}
+    const idName = pantryStore.ingredients.find(i => i.id === id)
+    if (!idName) { return units }
 
     if (unitKind(idName.unit) === 'count') return units.filter(u => unitKind(u) === 'count')
     const isInFAO = densities.some(d => d.name === idName.name)
-    if (isInFAO) {return units}
+    if (isInFAO) { return units }
     const targetKind = unitKind(idName.unit)
     return units.filter(u => unitKind(u) === targetKind)
 }
 
 function resetForm() {
     recipeStore.draftRecipeName = ''
-    recipeStore.draftRecipeServingsPerBatch= 1
+    recipeStore.draftRecipeServingsPerBatch = 1
     recipeStore.draftRecipeIngredients = []
     recipeStore.draftRecipeHoursPerBatch = 1
     recipeStore.draftRecipeProfitMargin = 0.30
     recipeStore.draftRecipeBatchesPerMonth = 1
     recipeStore.parsedResults = []
-    if(fileInput.value) fileInput.value.value = ''
+    if (fileInput.value) fileInput.value.value = ''
 }
 
 function resetSubForm() {
@@ -342,7 +353,7 @@ function resetSubForm() {
 function addRecipe() {
     // Validate 
 
-    if (!recipeStore.draftRecipeName.trim() ||recipeStore.draftRecipeServingsPerBatch < 1 || recipeStore.draftRecipeIngredients.length === 0 || recipeStore.draftRecipeHoursPerBatch <=0 || recipeStore.draftRecipeProfitMargin < 0 || recipeStore.draftRecipeProfitMargin >= 1 || recipeStore.draftRecipeBatchesPerMonth < 1) {
+    if (!recipeStore.draftRecipeName.trim() || recipeStore.draftRecipeServingsPerBatch < 1 || recipeStore.draftRecipeIngredients.length === 0 || recipeStore.draftRecipeHoursPerBatch <= 0 || recipeStore.draftRecipeProfitMargin < 0 || recipeStore.draftRecipeProfitMargin >= 1 || recipeStore.draftRecipeBatchesPerMonth < 1) {
         alert('Please enter a valid recipe name and at least 1 serving per batch before adding a recipe, and ensure at least one ingredient is added.')
         return
     }
@@ -351,7 +362,7 @@ function addRecipe() {
     resetForm()
 }
 
-function addIngredientToRecipe(){
+function addIngredientToRecipe() {
     // Validate
     if (newIngredientId.value === null || newCookingQuantity.value <= 0 || !newCookingUnit.value) {
         alert('Please select an ingredient and enter valid quantity and unit before adding to recipe')
@@ -360,8 +371,9 @@ function addIngredientToRecipe(){
 
     // Push one ingredient onto newRecipeIngredients.value
 
-    recipeStore.draftRecipeIngredients.push({ ingredientId: newIngredientId.value, 
-        quantity: newCookingQuantity.value, 
+    recipeStore.draftRecipeIngredients.push({
+        ingredientId: newIngredientId.value,
+        quantity: newCookingQuantity.value,
         unit: newCookingUnit.value,
         estimate: null, lineIndex: null
     })
@@ -387,17 +399,17 @@ function removeRecipeIngredient(index: number) {
     recipeStore.draftRecipeIngredients = recipeStore.draftRecipeIngredients.filter((item, i) => i !== index)
 }
 
-function startEdit(recipe:Recipe) {
+function startEdit(recipe: Recipe) {
     editingId.value = recipe.id
     editDraft.value = JSON.parse(JSON.stringify(recipe)) // Create a copy for editing    
 }
 
-function saveEdit(){
+function saveEdit() {
 
-    if (editingId.value === null || !editDraft.value) return    
+    if (editingId.value === null || !editDraft.value) return
 
     // Validate with addRecipe rules - name, servings per batch, hours per batch, profit margin, and at least 1 ingredient
-    if (!editDraft.value?.name.trim() || editDraft.value.servingsPerBatch < 1 || editDraft.value.ingredients.length === 0 || editDraft.value.hoursPerBatch <=0 || editDraft.value.profitMargin < 0 || editDraft.value.profitMargin >= 1 || editDraft.value.batchesPerMonth < 1) {
+    if (!editDraft.value?.name.trim() || editDraft.value.servingsPerBatch < 1 || editDraft.value.ingredients.length === 0 || editDraft.value.hoursPerBatch <= 0 || editDraft.value.profitMargin < 0 || editDraft.value.profitMargin >= 1 || editDraft.value.batchesPerMonth < 1) {
         alert('Please enter a valid recipe name and at least 1 serving per batch before saving the recipe, and ensure at least one ingredient is added and that batches per month is at least 1.')
         return
     }
@@ -414,12 +426,12 @@ function cancelEdit() {
 }
 
 function removeIngredientFromRecipeDraft(index: number) {
-    if (editDraft.value !== null){
+    if (editDraft.value !== null) {
         editDraft.value.ingredients.splice(index, 1)
     }
 }
 
-function addIngredientToEditDraft(){
+function addIngredientToEditDraft() {
     // Validate
     if (editSubFormIngredientId.value === null || editSubFormCookingQuantity.value <= 0 || !editSubFormCookingUnit.value) {
         alert('Please select an ingredient and enter valid quantity and unit before adding to recipe')
@@ -428,13 +440,13 @@ function addIngredientToEditDraft(){
 
     if (editDraft.value === null) return
 
-    editDraft.value.ingredients.push({ 
-        ingredientId: editSubFormIngredientId.value, 
-        quantity: editSubFormCookingQuantity.value, 
+    editDraft.value.ingredients.push({
+        ingredientId: editSubFormIngredientId.value,
+        quantity: editSubFormCookingQuantity.value,
         unit: editSubFormCookingUnit.value,
         estimate: null, lineIndex: null
     })
-    
+
     resetEditSubForm()
 }
 
@@ -442,7 +454,7 @@ function resetEditSubForm() {
     editSubFormIngredientId.value = null
     editSubFormCookingQuantity.value = 1
     editSubFormCookingUnit.value = ''
-}   
+}
 
 // Fixing a bug where the Quantity unit does not reset when the ingredient is changed in the sub-form. This is because the allowedUnits computed property is not reactive to changes in newIngredientId. We can fix this by watching newIngredientId and resetting newCookingUnit when it changes.
 
@@ -456,32 +468,30 @@ watch(() => editingIngredientDraft.value.ingredientId, (newId, oldId) => {
     }
 })
 
-async function runOCR(event: Event){
+async function runOCR(event: Event) {
     const files = (event.target as HTMLInputElement).files
     if (!files || files.length === 0) return
     const photo = files[0]
     const formData = new FormData()
-    if(!photo) return
+    if (!photo) return
     status.value = 'loading'
     errorMessage.value = ''
 
-    try{
+    try {
         formData.append('file', photo)
         const response = await fetch(`${config.public.apiBase}/ocr`, {
             method: 'POST',
-            body: formData    
+            body: formData
         })
-        
-        if(!response.ok) 
-        {
+
+        if (!response.ok) {
             errorMessage.value = "Sorry Bad Connection, Try again later"
             status.value = 'error'
             return
         }
 
         const data = await response.json()
-        if(data.lines.length === 0) 
-        {
+        if (data.lines.length === 0) {
             errorMessage.value = "Cannot read picture, please retake and try again"
             status.value = 'error'
             return
@@ -489,7 +499,7 @@ async function runOCR(event: Event){
         status.value = 'done'
         recipeStore.parsedResults = data.lines.map(parseIngredientLine)
 
-        setTimeout(() => { status.value = 'idle'}, 3000)
+        setTimeout(() => { status.value = 'idle' }, 3000)
 
 
 
@@ -499,9 +509,9 @@ async function runOCR(event: Event){
     }
 }
 
-function acceptLine(result: ParseResult, index:number) {
+function acceptLine(result: ParseResult, index: number) {
     const matchedId = matchPantry(result.nameGuess ?? '', pantryStore.ingredients)
-    if(matchedId=== null) {
+    if (matchedId === null) {
         noMatchFormIndex.value = index
         newPantryName.value = result.nameGuess ?? ''
         newPantryQuantity.value = 0
@@ -511,14 +521,14 @@ function acceptLine(result: ParseResult, index:number) {
     }
     recipeStore.draftRecipeIngredients.push({
         ingredientId: matchedId,
-        quantity:result.quantity ?? 1,
+        quantity: result.quantity ?? 1,
         unit: result.unit ?? 'each',
         estimate: null, lineIndex: null
     })
 
 }
 
-function isInDraft(result: ParseResult) : boolean {
+function isInDraft(result: ParseResult): boolean {
     const matchedId = matchPantry(result.nameGuess ?? '', pantryStore.ingredients)
     if (matchedId === null) return false
     return recipeStore.draftRecipeIngredients.some(row => row.ingredientId === matchedId)
@@ -550,8 +560,7 @@ label {
 }
 
 .scan-form-label {
-    width:auto;
+    width: auto;
     margin-right: 0.75rem;
 }
-
 </style>

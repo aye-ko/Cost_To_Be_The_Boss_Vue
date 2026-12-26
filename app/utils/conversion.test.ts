@@ -13,7 +13,7 @@ describe('convert', () => {
     })
     it('converts volume to weight using density', () => {
         const result = convert('Wheat, flour, white', 1, 'cup', 500, 'gram') // density is 0.67
-        expect(result).toEqual({ recipe_g: 236.588 * 0.521, pantry_g: 500 }) 
+        expect(result).toEqual({ recipe_g: 236.588 * 0.521, pantry_g: 500 })
     })
     it('returns null for unknown units', () => {
         const result = convert('Wheat, flour, white', 1, 'unknownUnit', 500, 'gram')
@@ -26,8 +26,8 @@ describe('convert', () => {
     })
 
     it('converts volume to volume without a density', () => {
-    const result = convert(null, 1, 'teaspoon', 1, 'cup')
-    expect(result).toEqual({ recipe_g: 4.929, pantry_g: 236.588 })
-})
-    
+        const result = convert(null, 1, 'teaspoon', 1, 'cup')
+        expect(result).toEqual({ recipe_g: 4.929, pantry_g: 236.588 })
+    })
+
 })

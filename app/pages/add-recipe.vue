@@ -175,7 +175,7 @@ function readTyped() {
 }
 
 function finish(lines: string[]) {
-    // A new recipe starts clean: remove the previous recipe's lines and details
+  // A new recipe starts clean: remove the previous recipe's lines and details
   recipeStore.draftRecipeIngredients = []
   recipeStore.draftRecipeName = ''
   recipeStore.draftRecipeServingsPerBatch = 1
@@ -209,23 +209,112 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.eyebrow { color: var(--color-accent); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; margin: 0; }
-h1 { font-weight: 400; font-size: 40px; margin: 8px 0; }
-.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 24px 0; }
-.choice h2 { font-size: 20px; font-weight: 500; margin: 0 0 8px; }
-.choice .btn { width: 100%; justify-content: space-between; margin-top: 16px; }
-.small { font-size: 13px; }
-.center { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 60vh; gap: 12px; }
-.preview { max-width: 100%; max-height: 50vh; border-radius: var(--radius); border: 1px solid var(--color-border); }
-.thumb { width: 96px; border-radius: 8px; }
-.row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-.spinner { width: 44px; height: 44px; border-radius: 50%; border: 4px solid var(--color-border); border-top-color: var(--color-accent); animation: spin 1s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.link { background: none; border: none; color: var(--color-accent); font: inherit; cursor: pointer; padding: 0; }
-.back { margin-bottom: 16px; }
-textarea { margin: 16px 0; resize: vertical; }
+.eyebrow {
+  color: var(--color-accent);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+h1 {
+  font-weight: 400;
+  font-size: 40px;
+  margin: 8px 0;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.choice h2 {
+  font-size: 20px;
+  font-weight: 500;
+  margin: 0 0 8px;
+}
+
+.choice .btn {
+  width: 100%;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+.small {
+  font-size: 13px;
+}
+
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 60vh;
+  gap: 12px;
+}
+
+.preview {
+  max-width: 100%;
+  max-height: 50vh;
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+}
+
+.thumb {
+  width: 96px;
+  border-radius: 8px;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.spinner {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 4px solid var(--color-border);
+  border-top-color: var(--color-accent);
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.link {
+  background: none;
+  border: none;
+  color: var(--color-accent);
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+
+.back {
+  margin-bottom: 16px;
+}
+
+textarea {
+  margin: 16px 0;
+  resize: vertical;
+}
+
 @media (max-width: 640px) {
-  .choices { grid-template-columns: 1fr; }
-  h1 { font-size: 32px; }
+  .choices {
+    grid-template-columns: 1fr;
+  }
+
+  h1 {
+    font-size: 32px;
+  }
 }
 </style>

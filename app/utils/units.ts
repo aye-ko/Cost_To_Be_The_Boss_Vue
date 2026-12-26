@@ -1,14 +1,14 @@
 export const units = [
-    'cup', 
-    'tablespoon', 
-    'teaspoon', 
-    'ounce', 
-    'pound', 
-    'gram', 
-    'milliliter', 
-    'each', 
-    'kilogram', 
-    'gallon', 
+    'cup',
+    'tablespoon',
+    'teaspoon',
+    'ounce',
+    'pound',
+    'gram',
+    'milliliter',
+    'each',
+    'kilogram',
+    'gallon',
     'liter'
 ]
 

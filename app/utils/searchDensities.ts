@@ -12,7 +12,7 @@ function wordsOf(text: string): string[] {
 
 export function searchDensities(query: string): Density[] {
     const searchWords = wordsOf(query).filter(w => !STOP_WORDS.includes(w))
-    
+
     if (searchWords.length === 0) return []
 
     // Entries that share at least one word with her search

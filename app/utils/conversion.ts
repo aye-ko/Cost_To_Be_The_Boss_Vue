@@ -22,27 +22,27 @@ function toGrams(qty: number, unit: string, ingredientName: string | null): numb
         if (factor === undefined) return null
         return qty * factor
     }
-    
+
     if (unit in volumeTable) {
         const factor = volumeTable[unit]
         if (factor === undefined) return null
-        
+
         const density = densities.find(d => d.name === ingredientName)?.density
         if (!density) return null
-        
+
         return qty * factor * density
     }
-    
+
     return null
 }
 
-export function convert(ingredientName: string | null, recipeQty: number, recipeUnit:string, pantryQty:number, pantryUnit:string): { recipe_g: number, pantry_g: number } | null {
+export function convert(ingredientName: string | null, recipeQty: number, recipeUnit: string, pantryQty: number, pantryUnit: string): { recipe_g: number, pantry_g: number } | null {
 
     if (recipeUnit === pantryUnit) {
-        return {recipe_g : recipeQty, pantry_g: pantryQty}
+        return { recipe_g: recipeQty, pantry_g: pantryQty }
     }
 
-    if ( (recipeUnit === 'each' || pantryUnit === 'each') && recipeUnit !== pantryUnit) {
+    if ((recipeUnit === 'each' || pantryUnit === 'each') && recipeUnit !== pantryUnit) {
         return null
     }
 
@@ -60,7 +60,7 @@ export function convert(ingredientName: string | null, recipeQty: number, recipe
         return null
     }
 
-    return {recipe_g, pantry_g}
+    return { recipe_g, pantry_g }
 
 }
 

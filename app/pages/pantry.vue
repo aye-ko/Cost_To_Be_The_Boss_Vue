@@ -4,16 +4,18 @@
         <p>Add Ingredients to Pantry.</p>
         <div>
             <label for="ingredient-name">Ingredient Name: </label>
-            <input id="ingredient-name" type="text" v-model="newName" @input="showList =true" placeholder="Ingredient Name" />
+            <input id="ingredient-name" type="text" v-model="newName" @input="showList = true"
+                placeholder="Ingredient Name" />
         </div>
         <ul v-if="showList && matchedIngredients.length">
-            <li v-for="(item, index) in matchedIngredients" :key="index"
-                @click="selectIngredient(item.name)">{{ item.name }}</li>
+            <li v-for="(item, index) in matchedIngredients" :key="index" @click="selectIngredient(item.name)">{{
+                item.name }}</li>
         </ul>
 
         <div>
             <label for="ingredient-quantity">Quantity: </label>
-            <input id="ingredient-quantity" type="number" step="0.1" v-model.number="newQuantity" placeholder="Quantity" />
+            <input id="ingredient-quantity" type="number" step="0.1" v-model.number="newQuantity"
+                placeholder="Quantity" />
         </div>
 
         <div>
@@ -30,7 +32,7 @@
         </div>
 
         <button @click="addIngredient">Add Ingredient</button>
-        
+
         <table>
             <thead>
                 <tr>
@@ -44,7 +46,7 @@
                 <tr v-for="ingredient in pantry.ingredients" :key="ingredient.id">
 
                     <td v-if="editingId === ingredient.id">
-                        <input type="text" v-model="editDraft.name" list="fao-options"/>
+                        <input type="text" v-model="editDraft.name" list="fao-options" />
                     </td>
                     <td v-else>{{ ingredient.name }}</td>
 
@@ -81,12 +83,12 @@
             <option v-for="d in densities" :value="d.name" :key="d.name"></option>
         </datalist>
     </div>
-    
+
 
 </template>
 
 
-<script setup lang="ts">   
+<script setup lang="ts">
 import { ref, computed } from 'vue'
 import { usePantryStore } from '~/stores/pantry'
 import type { Ingredient } from '~/stores/pantry'
@@ -102,7 +104,7 @@ const newUnit = ref('')
 const newCost = ref(0)
 
 
-const editingId = ref<number|null>(null)
+const editingId = ref<number | null>(null)
 const editDraft = ref({ name: '', quantity: 0, unit: '', cost: 0 })
 
 const matchedIngredients = computed(() => {
@@ -120,7 +122,7 @@ function selectIngredient(name: string) {
 }
 
 function resetForm() {
-  // Reset
+    // Reset
     newName.value = ''
     newQuantity.value = 0
     newUnit.value = ''
@@ -128,10 +130,10 @@ function resetForm() {
 }
 
 function addIngredient() {
-  // Validate
+    // Validate
     if (!newName.value.trim() || !newUnit.value || newQuantity.value <= 0 || newCost.value <= 0) {
-    alert('Please fill in all fields with valid values before adding')
-    return
+        alert('Please fill in all fields with valid values before adding')
+        return
     }
     const isInFAO = densities.some(d => d.name === newName.value)
     if (!isInFAO) {
@@ -146,22 +148,22 @@ function addIngredient() {
 }
 
 
-function removeIngredient(idToRemove:number) {
+function removeIngredient(idToRemove: number) {
     pantry.removeIngredient(idToRemove)
-    }
+}
 
-function editIngredient(ingredient:Ingredient) {
+function editIngredient(ingredient: Ingredient) {
     editingId.value = ingredient.id
     editDraft.value = { ...ingredient }  // Create a copy for editing    
 }
 
-function saveEdit(){
+function saveEdit() {
     if (editingId.value === null) return
-    
-    if (!editDraft.value.name.trim()|| !editDraft.value.unit || editDraft.value.quantity <= 0 || editDraft.value.cost <= 0) {
+
+    if (!editDraft.value.name.trim() || !editDraft.value.unit || editDraft.value.quantity <= 0 || editDraft.value.cost <= 0) {
         alert('Please fill in all fields with valid values before saving')
         return
-    }   
+    }
     const isInFAO = densities.some(d => d.name === editDraft.value.name)
     if (!isInFAO && !validateIngredientName(editDraft.value.name)) {
         alert('Please check for typos and special characters in the ingredient name')
@@ -195,6 +197,4 @@ li {
 li:hover {
     background-color: #eee;
 }
-
 </style>
-

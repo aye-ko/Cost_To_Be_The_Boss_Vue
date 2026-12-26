@@ -1,51 +1,75 @@
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import { useRecipesStore } from '~/stores/recipes'
+import { usePantryStore } from '~/stores/pantry'
+import { priceIngredient } from '~/utils/pricing'
+
+const recipeStore = useRecipesStore()
+const pantryStore = usePantryStore()
+
+const showMissing = ref(false)
+const showClear = ref(false)
+
+// A line is priced when it's linked to a pantry item AND the math works
+function isPriced(index: number) {
+  const r = recipeStore.draftRecipeIngredients.find(d => d.lineIndex === index)
+  return !!r && priceIngredient(r, pantryStore.ingredients).ok
+}
+
+const totalCount = computed(() => recipeStore.parsedResults.length)
+const pricedCount = computed(() => recipeStore.parsedResults.filter((_, i) => isPriced(i)).length)
+
+// Every line without a price, and why, in words she can act on
+const missing = computed(() => recipeStore.parsedResults.flatMap((l, i) => {
+  if (l.verdict === 'refused') return [{ i, name: l.raw || 'A new line', why: "couldn't be read. Type it in." }]
+  const r = recipeStore.draftRecipeIngredients.find(d => d.lineIndex === i)
+  const name = l.nameGuess ?? l.raw
+  if (!r) return [{ i, name, why: 'needs a package cost and size.' }]
+  const result = priceIngredient(r, pantryStore.ingredients)
+  if (result.ok) return []
+  return [{ i, name, why: `${result.reason}. Check the unit or pick a density.` }]
+}))
+const remaining = computed(() => missing.value.length)
+
+// A blank line at the bottom for anything the scan missed
+function addIngredient() {
+  recipeStore.parsedResults.push({ verdict: 'refused', unit: null, nameGuess: null, quantity: null, warnings: [], raw: '' })
+}
+
+function goNext() {
+  if (remaining.value > 0) showMissing.value = true
+  else navigateTo('/recipe-details')
+}
+
+function continueAnyway() {
+  showMissing.value = false
+  navigateTo('/recipe-details')
+}
+
+function clearAll() {
+  recipeStore.parsedResults = []
+  recipeStore.draftRecipeIngredients = []
+  showClear.value = false
+  navigateTo('/add-recipe')
+}
+</script>
+
 <template>
   <div>
     <div class="top">
-      <h1>Review ingredients</h1>
+      <h1>Ingredient costs</h1>
       <button class="link" @click="showClear = true">Clear all</button>
     </div>
-    <p class="status">{{ doneCount }} of {{ totalCount }} ingredients done</p>
+    <p class="status">{{ pricedCount }} of {{ totalCount }} priced</p>
     <p class="muted small">Compare with your recipe. Lines can go missing.</p>
 
     <p v-if="totalCount === 0" class="muted">
       No ingredients yet. <NuxtLink to="/add-recipe" class="accent">Add a recipe</NuxtLink>
     </p>
 
-    <!-- Could not read: shown first, because these need her attention -->
-    <section v-if="couldNotRead.length">
-      <h2>Could not read ({{ couldNotRead.length }})</h2>
-      <ul class="list">
-        <li v-for="row in couldNotRead" :key="row.index" class="row">
-          <span>{{ row.result.raw }}</span>
-          <button class="btn small-btn" @click="openRow(row.index)">Fix</button>
-        </li>
-      </ul>
-    </section>
+    <IngredientCostCard v-for="(_, i) in recipeStore.parsedResults" :key="i" :index="i" />
 
-    <!-- Needs a price: the work -->
-    <section v-if="needsPrice.length">
-      <h2>Needs a price ({{ needsPrice.length }})</h2>
-      <ul class="list">
-        <li v-for="row in needsPrice" :key="row.index" class="row tappable" @click="openRow(row.index)">
-          <span>{{ describe(row.result) }}</span>
-          <span class="muted small">Needs price</span>
-        </li>
-      </ul>
-    </section>
-
-    <!-- Done: tucked away, still tappable -->
-    <section v-if="done.length">
-      <button class="section-toggle" @click="showDone = !showDone">
-        <h2>Done ({{ done.length }})</h2>
-        <span>{{ showDone ? '−' : '+' }}</span>
-      </button>
-      <ul v-if="showDone" class="list">
-        <li v-for="row in done" :key="row.index" class="row tappable" @click="openRow(row.index)">
-          <span>{{ describe(row.result) }}</span>
-          <span class="accent small">✓ {{ row.pantryName }}</span>
-        </li>
-      </ul>
-    </section>
+    <button class="link add" @click="addIngredient">+ Add an ingredient</button>
 
     <div class="actions">
       <button class="btn btn-primary" @click="goNext">Next: Recipe details</button>
@@ -54,7 +78,11 @@
     <!-- Missing prices warning -->
     <div v-if="showMissing" class="overlay" @click.self="showMissing = false">
       <div class="card dialog">
-        <p>{{ missingMessage }} Your price will be too low without them.</p>
+        <p>{{ remaining }} ingredient{{ remaining === 1 ? ' still needs' : 's still need' }} a price. Your price will be
+          too low without {{ remaining === 1 ? 'it' : 'them' }}.</p>
+        <ul class="missing">
+          <li v-for="m in missing" :key="m.i"><strong>{{ m.name }}</strong> {{ m.why }}</li>
+        </ul>
         <div class="row-buttons">
           <button class="btn btn-primary" @click="showMissing = false">Finish ingredients</button>
           <button class="btn" @click="continueAnyway">Continue anyway</button>
@@ -75,100 +103,89 @@
   </div>
 </template>
 
-<script setup lang="ts">
-import { ref, computed } from 'vue'
-import { useRecipesStore } from '~/stores/recipes'
-import { usePantryStore } from '~/stores/pantry'
-import type { ParseResult } from '~/utils/parser'
-import { canPrice } from '~/utils/canPrice'
-
-const recipeStore = useRecipesStore()
-const pantryStore = usePantryStore()
-
-const showDone = ref(false)
-const showMissing = ref(false)
-const showClear = ref(false)
-
-// Every scanned line, remembering its original position
-const rows = computed(() =>
-  recipeStore.parsedResults.map((result, index) => ({ result, index }))
-)
-
-// A line is "done" when it's linked to a pantry item AND the app can price it
-function pantryItemFor(index: number) {
-  const recipeLine = recipeStore.draftRecipeIngredients.find(r => r.lineIndex === index)
-  if (!recipeLine) return undefined
-  const item = pantryStore.ingredients.find(i => i.id === recipeLine.ingredientId)
-  if (!item) return undefined
-  if (!canPrice(recipeLine.unit, item.unit, item.densityName, recipeLine.estimate)) return undefined
-  return item
-}
-
-const couldNotRead = computed(() => rows.value.filter(r => r.result.verdict === 'refused'))
-const readable = computed(() => rows.value.filter(r => r.result.verdict !== 'refused'))
-const done = computed(() =>
-  readable.value
-    .map(r => ({ ...r, pantryName: pantryItemFor(r.index)?.name }))
-    .filter(r => r.pantryName)
-)
-const needsPrice = computed(() => readable.value.filter(r => !pantryItemFor(r.index)))
-
-const totalCount = computed(() => rows.value.length)
-const doneCount = computed(() => done.value.length)
-const remaining = computed(() => totalCount.value - doneCount.value)
-const missingMessage = computed(() =>
-  remaining.value === 1
-    ? '1 ingredient still needs a price.'
-    : `${remaining.value} ingredients still need a price.`
-)
-
-// "0.3333333333333333 cup cashews" → "0.33 cup cashews"
-function describe(result: ParseResult) {
-  const qty = typeof result.quantity === 'number' ? Number(result.quantity.toFixed(2)) : result.quantity
-  return [qty, result.unit, result.nameGuess].filter(v => v !== null && v !== undefined && v !== '').join(' ')
-}
-
-function openRow(index: number) {
-
-  navigateTo(`/ingredient/${index}`)
-}
-
-function goNext() {
-  if (remaining.value > 0) showMissing.value = true
-  else navigateTo('/recipe-details') 
-}
-
-function continueAnyway() {
-  showMissing.value = false
-  navigateTo('/recipe-details') // TEMPORARY: until Recipe details is built
-}
-
-function clearAll() {
-  recipeStore.parsedResults = []
-  recipeStore.draftRecipeIngredients = []
-  showClear.value = false
-  navigateTo('/add-recipe')
-}
-</script>
-
 <style scoped>
-.top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-h1 { font-weight: 400; font-size: 40px; margin: 8px 0; }
-h2 { font-size: 16px; font-weight: 500; margin: 24px 0 8px; }
-.status { font-weight: 500; margin: 0; }
-.small { font-size: 13px; }
-.accent { color: var(--color-accent); }
-.list { list-style: none; margin: 0; padding: 0; background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius); overflow: hidden; }
-.row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-top: 1px solid var(--color-border); }
-.row:first-child { border-top: none; }
-.tappable { cursor: pointer; }
-.tappable:hover { background: #252a26; }
-.small-btn { padding: 6px 12px; font-size: 13px; color: var(--color-accent); }
-.section-toggle { display: flex; justify-content: space-between; align-items: center; width: 100%; background: none; border: none; color: inherit; font: inherit; padding: 0; cursor: pointer; }
-.actions { display: flex; justify-content: flex-end; margin-top: 24px; }
-.link { background: none; border: none; color: var(--color-accent); font: inherit; cursor: pointer; padding: 0; }
-.overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
-.dialog { max-width: 440px; }
-.row-buttons { display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-end; margin-top: 16px; }
-@media (max-width: 640px) { h1 { font-size: 32px; } }
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+h1 {
+  font-weight: 400;
+  font-size: 40px;
+  margin: 8px 0;
+}
+
+.status {
+  font-weight: 500;
+  margin: 0;
+}
+
+.small {
+  font-size: 13px;
+}
+
+.accent {
+  color: var(--color-accent);
+}
+
+.link {
+  background: none;
+  border: none;
+  color: var(--color-accent);
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+
+.add {
+  display: block;
+  margin-top: 16px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 10;
+}
+
+.dialog {
+  max-width: 440px;
+}
+
+.missing {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  font-size: 14px;
+}
+
+.missing li {
+  margin-top: 6px;
+}
+
+.row-buttons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+@media (max-width: 640px) {
+  h1 {
+    font-size: 32px;
+  }
+}
 </style>

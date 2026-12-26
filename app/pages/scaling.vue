@@ -15,14 +15,15 @@
 
     <div>
         <label for="expected-customers">Expected customers: </label>
-        <input id="expected-customers" type="number" v-model.number="numberOfCustomers" min="1" placeholder="Expected Number of Customers">
+        <input id="expected-customers" type="number" v-model.number="numberOfCustomers" min="1"
+            placeholder="Expected Number of Customers">
     </div>
 
     <div>
-        <button @click="scaleCalculator">Calculate</button>   
+        <button @click="scaleCalculator">Calculate</button>
     </div>
 
-    <p v-if="warningMessage != null"> {{ warningMessage }} </p> 
+    <p v-if="warningMessage != null"> {{ warningMessage }} </p>
 
 
 
@@ -31,13 +32,13 @@
     <div v-if="scalingAnswer != null">
         <p>Make {{ scalingAnswer.batches }} batches</p>
         <ul>
-            <li v-for=" row in scalingAnswer.ingredients" :key="row.ingredientId">
+            <li v-for="row in scalingAnswer.ingredients" :key="row.ingredientId">
                 {{ ingredientName(row.ingredientId) }}: {{ row.quantity }} {{ row.unit }}
             </li>
         </ul>
     </div>
 
-    
+
 </template>
 
 <script setup lang="ts">
@@ -56,11 +57,11 @@ const warningMessage = ref<string | null>(null)
 function ingredientName(id: number) {
     return pantryStore.ingredients.find(i => i.id === id)?.name
 }
-function scaleCalculator () {
-    if (numberOfCustomers.value != null && numberOfCustomers.value > 0 && selectedRecipeId.value !=null) {
+function scaleCalculator() {
+    if (numberOfCustomers.value != null && numberOfCustomers.value > 0 && selectedRecipeId.value != null) {
 
         const recipe = recipeStore.recipes.find(r => r.id === selectedRecipeId.value)
-        if(recipe != null){
+        if (recipe != null) {
             warningMessage.value = null
             scalingAnswer.value = scaleRecipe(numberOfCustomers.value, recipe)
         }

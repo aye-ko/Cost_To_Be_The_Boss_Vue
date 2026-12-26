@@ -88,12 +88,49 @@ const money = (n: number) => `$${n.toFixed(2)}`
 </template>
 
 <style scoped>
-.back { color: var(--color-accent); text-decoration: none; }
-h1 { font-weight: 400; font-size: 40px; margin: 8px 0 16px; }
-.small { font-size: 13px; }
-.big { font-size: 48px; font-weight: 500; margin: 4px 0; color: var(--color-accent); }
-.accent { color: var(--color-accent); }
-.missing { margin-top: 16px; }
-.list { list-style: none; margin: 12px 0 0; padding: 0; }
-.row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--color-border); color: inherit; text-decoration: none; }
+.back {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+h1 {
+  font-weight: 400;
+  font-size: 40px;
+  margin: 8px 0 16px;
+}
+
+.small {
+  font-size: 13px;
+}
+
+.big {
+  font-size: 48px;
+  font-weight: 500;
+  margin: 4px 0;
+  color: var(--color-accent);
+}
+
+.accent {
+  color: var(--color-accent);
+}
+
+.missing {
+  margin-top: 16px;
+}
+
+.list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--color-border);
+  color: inherit;
+  text-decoration: none;
+}
 </style>

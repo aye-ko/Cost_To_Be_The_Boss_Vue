@@ -8,7 +8,7 @@ describe('unitKind', () => {
 
     it('returns "volume" for volume units', () => {
         expect(unitKind('cup')).toBe('volume')
-    }) 
+    })
 
     it('returns "count" for each units', () => {
         expect(unitKind('each')).toBe('count')

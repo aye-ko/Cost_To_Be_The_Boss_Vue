@@ -2,7 +2,7 @@ import densities from '~/data/densities.json'
 import overrides from '~/data/overrides.json'
 
 export function rankIngredients(query: string, densityList: { name: string, density: number }[]): { name: string, density: number }[] {
-    
+
     const overrideMap = overrides as Record<string, string>
     const targetName = overrideMap[query.toLowerCase()]
 

@@ -19,8 +19,8 @@ describe('canPrice', () => {
   })
 
   it('cumin: old saved line with no estimate field → cannot price', () => {
-  expect(canPrice('tablespoon', 'ounce', null, undefined)).toBe(false)
-})
+    expect(canPrice('tablespoon', 'ounce', null, undefined)).toBe(false)
+  })
 
 
 
