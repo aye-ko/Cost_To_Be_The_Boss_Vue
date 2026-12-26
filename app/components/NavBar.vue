@@ -20,7 +20,7 @@ const tabs = [
   { label: 'Recipes', to: '/recipes' },
   { label: 'Pantry', to: '/pantry' },
   { label: 'Batch planner', to: '/scaling' },
-  { label: 'My business', to: '/results' },
+  { label: 'My business', to: '/my-business' },
 ]
 </script>
 

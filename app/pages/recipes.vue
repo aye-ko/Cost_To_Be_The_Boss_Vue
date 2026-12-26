@@ -235,7 +235,6 @@ import { unitKind } from '~/utils/conversion'
 import  densities  from '~/data/densities.json'
 import { units } from '~/utils/units'
 import { parseIngredientLine, type ParseResult } from '~/utils/parser'
-import Results from './results.vue'
 import { matchPantry } from '~/utils/matchPantry'
 
 const recipeStore = useRecipesStore()
