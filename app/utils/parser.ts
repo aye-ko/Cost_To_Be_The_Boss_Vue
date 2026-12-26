@@ -69,6 +69,16 @@ const nonMeasurableUnits = [
     'smidgen'
 ]
 
+// Words that mean "one of these" when the scanner drops the number ("large egg" → 1 large egg)
+const sizeWords = ['large', 'medium', 'small']
+
+// Is this word a unit? ("cups", "tsp.", "cup" → yes)
+function isUnitWord(word: string): boolean {
+    const unit = unitAbbreviations[word] ?? word
+    if (units.includes(unit)) return true
+    return unit.endsWith('s') && units.includes(unit.slice(0, -1))
+}
+
 
 const glyphPattern = new RegExp(`(\\d+)? ?([${Object.keys(glyphs).join('')}])`,'g')
 const slashFractionPattern = /(\d+)? ?(\d+)\/(\d+)/g
@@ -89,7 +99,18 @@ export function parseIngredientLine(line: string): ParseResult {
     })
 
 
-    const words = cleanedLine.split(' ')
+    let words = cleanedLine.split(' ')
+
+    // The scanner sometimes drops a thin "1" ("1 cup sugar" → "cup sugar").
+    // If the line starts with a unit or a size word, assume 1 and flag it for her to check.
+    let assumedOne = false
+    const firstWord = words[0] ?? ''
+    if (Number.isNaN(Number(firstWord)) && (isUnitWord(firstWord) || sizeWords.includes(firstWord))) {
+        words = ['1', ...words]
+        assumedOne = true
+    }
+    const assumedWarnings = assumedOne ? ['amount was missing, assumed 1'] : []
+
     const quantity = Number(words[0])
     if(Number.isNaN(quantity)) {
         return {verdict: 'refused', unit: null, quantity: null, 
@@ -102,7 +123,7 @@ export function parseIngredientLine(line: string): ParseResult {
             nameGuess: null, warnings: [], reason: 'no name found'}}
         return {
             verdict: 'warning', unit: 'each', quantity: quantity, 
-            nameGuess: name, warnings: ['no unit specified'],  raw: line
+            nameGuess: name, warnings: [...assumedWarnings, 'no unit specified'],  raw: line
         }
         
     }
@@ -136,7 +157,7 @@ export function parseIngredientLine(line: string): ParseResult {
 
         return {
             verdict: 'warning', unit: 'each', quantity: quantity, 
-            nameGuess: words.slice(1).filter(word=> word !=='of').join(' '), warnings: ['no unit specified'], raw: line
+            nameGuess: words.slice(1).filter(word=> word !=='of').join(' '), warnings: [...assumedWarnings, 'no unit specified'], raw: line
         }
     } 
 }
@@ -144,14 +165,13 @@ export function parseIngredientLine(line: string): ParseResult {
     const nameGuess = words.slice(2).filter(word => word !== 'of').join(' ')
 
     return {
-        verdict: 'parsed',
+        verdict: assumedOne ? 'warning' : 'parsed',
         unit: unit,
         quantity: quantity,
         nameGuess: nameGuess,
-        warnings: [],
+        warnings: assumedWarnings,
         raw: line
         
     }
 
 }
-
