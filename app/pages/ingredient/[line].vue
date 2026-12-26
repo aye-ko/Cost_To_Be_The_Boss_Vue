@@ -35,7 +35,7 @@ const hint = ref('')
 // When the scanned line is available, copy it onto the scratch paper
 watch(line, (l) => {
   if (!l) return
-  name.value = l.nameGuess ?? ''
+  name.value = l.nameGuess ?? l.raw ?? ''
   quantity.value = l.quantity
   unit.value = l.unit ?? ''
 }, { immediate: true })

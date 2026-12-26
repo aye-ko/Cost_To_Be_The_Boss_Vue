@@ -75,3 +75,39 @@ function calculate() {
     </div>
   </div>
 </template>
+
+<style scoped>
+.back {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+h1 {
+  font-weight: 400;
+  font-size: 40px;
+  margin: 8px 0 16px;
+}
+
+.small {
+  font-size: 13px;
+}
+
+label {
+  display: block;
+  margin-top: 12px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+}
+</style>

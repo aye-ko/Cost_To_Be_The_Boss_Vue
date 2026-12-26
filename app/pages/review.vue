@@ -80,6 +80,7 @@ import { ref, computed } from 'vue'
 import { useRecipesStore } from '~/stores/recipes'
 import { usePantryStore } from '~/stores/pantry'
 import type { ParseResult } from '~/utils/parser'
+import { canPrice } from '~/utils/canPrice'
 
 const recipeStore = useRecipesStore()
 const pantryStore = usePantryStore()
@@ -93,10 +94,14 @@ const rows = computed(() =>
   recipeStore.parsedResults.map((result, index) => ({ result, index }))
 )
 
+// A line is "done" when it's linked to a pantry item AND the app can price it
 function pantryItemFor(index: number) {
   const recipeLine = recipeStore.draftRecipeIngredients.find(r => r.lineIndex === index)
   if (!recipeLine) return undefined
-  return pantryStore.ingredients.find(i => i.id === recipeLine.ingredientId)
+  const item = pantryStore.ingredients.find(i => i.id === recipeLine.ingredientId)
+  if (!item) return undefined
+  if (!canPrice(recipeLine.unit, item.unit, item.densityName, recipeLine.estimate)) return undefined
+  return item
 }
 
 const couldNotRead = computed(() => rows.value.filter(r => r.result.verdict === 'refused'))

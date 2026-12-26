@@ -175,6 +175,12 @@ function readTyped() {
 }
 
 function finish(lines: string[]) {
+    // A new recipe starts clean: remove the previous recipe's lines and details
+  recipeStore.draftRecipeIngredients = []
+  recipeStore.draftRecipeName = ''
+  recipeStore.draftRecipeServingsPerBatch = 1
+  recipeStore.draftRecipeHoursPerBatch = 1
+  recipeStore.draftRecipeProfitMargin = 0.30
   recipeStore.parsedResults = lines.map(line => parseIngredientLine(line))
   clearPhoto()
   // TEMPORARY: the old recipes page shows the scanned list until the Review screen is built.
