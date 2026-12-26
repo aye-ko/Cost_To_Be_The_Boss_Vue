@@ -7,7 +7,8 @@ export interface Ingredient {
     quantity: number,
     unit: string,
     cost: number,
-    densityName: string | null
+    densityName: string | null,
+    label: string
 }
 
 export const usePantryStore = defineStore('pantry', () => {
@@ -27,7 +28,8 @@ export const usePantryStore = defineStore('pantry', () => {
             const items = JSON.parse(storedIngredients)
             return items.map((item: Ingredient) => ({
                 ...item,
-                densityName: item.densityName ?? null
+                densityName: item.densityName ?? null,
+                label: item.label ?? ''
             }))
         }
     }
@@ -49,9 +51,9 @@ export const usePantryStore = defineStore('pantry', () => {
     })
 
 
-    function addIngredient(name: string, quantity: number, unit: string, cost: number, densityName: string | null = null): number {
+    function addIngredient(name: string, quantity: number, unit: string, cost: number, densityName: string | null = null, label: string = ''): number {
         const id = Date.now() + Math.random()
-        ingredients.value.push({ id, name: name.trim(), quantity, unit, cost, densityName })        
+        ingredients.value.push({ id, name: name.trim(), quantity, unit, cost, densityName, label })        
         saveToLocalStorage()
         return id
     }
@@ -60,7 +62,7 @@ export const usePantryStore = defineStore('pantry', () => {
         ingredients.value = ingredients.value.filter(ingredient => ingredient.id !== id)
         saveToLocalStorage()
     }
-    function updateIngredient(id: number, name: string, quantity: number, unit: string, cost: number, densityName: string | null = null) {        
+    function updateIngredient(id: number, name: string, quantity: number, unit: string, cost: number, densityName: string | null = null, label: string = '') {        
         const index = ingredients.value.findIndex(ingredient => ingredient.id === id)
         if (index !== -1) {
             ingredients.value[index] = {
@@ -69,7 +71,8 @@ export const usePantryStore = defineStore('pantry', () => {
                 quantity,
                 unit,
                 cost,
-                densityName
+                densityName,
+                label
             }
             saveToLocalStorage()
         }
